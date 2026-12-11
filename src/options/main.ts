@@ -99,7 +99,7 @@ async function persist(patch: SettingsPatch, onFailure: () => void): Promise<voi
     setSaveMessage('已保存。', 'success');
   } else {
     onFailure();
-    setSaveMessage(error ?? '无法保存设置。', 'error');
+    setSaveMessage(error ?? '无法保存设置，请重试。', 'error');
   }
 }
 
@@ -113,7 +113,7 @@ async function openExtensionDetails(): Promise<void> {
     );
   } catch {
     console.error('[markdown-reader] could not open extension details', url);
-    setSaveMessage('无法打开扩展详情页，请手动打开扩展管理页并启用文件网址访问。', 'error');
+    setSaveMessage('无法打开扩展详情页，请重试，或手动打开扩展管理页并启用文件网址访问。', 'error');
   }
 }
 

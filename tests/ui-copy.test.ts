@@ -57,4 +57,27 @@ describe('localized UI copy', () => {
       }
     }
   });
+
+  it('gives every user-visible error retry or reload advice', () => {
+    const missing: string[] = [];
+    for (const file of surfaces) {
+      const lines = read(file).split('\n');
+      lines.forEach((line, index) => {
+        if (!line.includes("'error'") && !line.includes('error:')) {
+          return;
+        }
+        for (const match of line.matchAll(/'([^']*)'/g)) {
+          const text = match[1] ?? '';
+          if (!/[\u4e00-\u9fff]/.test(text)) {
+            continue;
+          }
+          if (!/请重试|请刷新页面|请重新加载/.test(text)) {
+            missing.push(`${file}:${index + 1} ${text}`);
+          }
+        }
+      });
+    }
+    expect(missing).toEqual([]);
+    expect(read('src/shared/dom.ts')).toContain('请重新加载扩展');
+  });
 });

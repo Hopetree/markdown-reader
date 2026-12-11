@@ -77,7 +77,7 @@ export async function sendExtensionMessage<T extends MessageType>(
         settled = true;
         resolve({
           ok: false,
-          error: '扩展后台服务响应超时。',
+          error: '扩展后台服务响应超时，请重试。',
         });
       }
     }, timeoutMs);

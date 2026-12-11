@@ -44,7 +44,7 @@ async function openExtensionDetails(): Promise<void> {
     window.close();
   } catch {
     console.error('[markdown-reader] could not open extension details', url);
-    setMessage('无法打开扩展详情页，请手动打开扩展管理页并启用文件网址访问。', 'error');
+    setMessage('无法打开扩展详情页，请重试，或手动打开扩展管理页并启用文件网址访问。', 'error');
   }
 }
 

@@ -86,7 +86,7 @@ async function main(): Promise<void> {
 
   const source = extractMarkdownSource();
   if (source === null) {
-    showNotice('Markdown Reader 无法读取此文件。', 'error');
+    showNotice('Markdown Reader 无法读取此文件，请重试。', 'error');
     return;
   }
   if (source.trim() === '') {

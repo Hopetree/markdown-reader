@@ -72,7 +72,7 @@ async function openExtensionDetails(): Promise<void> {
     );
   } catch {
     console.error('[markdown-reader] could not open extension details', url);
-    setStatus('无法打开扩展详情页，请手动打开扩展管理页并启用文件网址访问。', 'error');
+    setStatus('无法打开扩展详情页，请重试，或手动打开扩展管理页并启用文件网址访问。', 'error');
   }
 }
 
@@ -289,7 +289,7 @@ function removeDocument(id: number): void {
 async function handleFile(file: File): Promise<void> {
   const validation = validateMarkdownFile(file, MAX_FILE_BYTES);
   if (!validation.ok) {
-    setStatus(validation.message, 'error');
+    setStatus(`${validation.message} 请重试。`, 'error');
     return;
   }
 
@@ -298,7 +298,7 @@ async function handleFile(file: File): Promise<void> {
   try {
     const text = await file.text();
     if (text.trim() === '') {
-      setStatus(`“${file.name}”只有空白内容。`, 'error');
+      setStatus(`“${file.name}”只有空白内容，请重试。`, 'error');
       return;
     }
 
@@ -380,7 +380,7 @@ function wireWindowDrop(): void {
       return;
     }
     if (files.length > 1) {
-      setStatus('一次只能拖入一个 Markdown 文件。', 'error');
+      setStatus('一次只能拖入一个 Markdown 文件，请重试。', 'error');
       return;
     }
     const file = files[0];
