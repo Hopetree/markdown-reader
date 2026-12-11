@@ -312,7 +312,7 @@ npm run zip
 | 项目 | 原因 | 推送/后续第一件事 |
 | --- | --- | --- |
 | 在普通桌面 Chrome 的“加载已解压”对话框中人工点击加载 | 本环境只有无头 Chromium，通过命令行 `--load-extension` 装载；没有人工 GUI 点击 | 在一台普通 Chrome/Edge 上按“快速开始”步骤装载，确认扩展页无警告、file:// 开关可用 |
-| 扩展更新（版本升级）场景 | 没有第二个版本可升级；只验证了首次安装与 SW 回收 | 把 manifest 版本改为 0.1.1，重新加载，确认设置保留、欢迎页不再弹出 |
+| 扩展更新（版本升级）场景 | 尝试把副本 manifest 改为 0.1.1 并调用 `chrome.developerPrivate.reload`；该无头测试配置把扩展标记为 corrupted/disabled（与 `runtime.reload()` 同类的环境问题），未能完成 | 在普通 Chrome 中先装 0.1.0、改设置，再用 0.1.1 覆盖同一目录并点“重新加载”，确认设置保留、欢迎页不再弹出 |
 | GitHub Actions 实际运行 | 无远端、无推送权限 | 见“CI/CD → 未验证声明”的 4 条 |
 | macOS 本地运行 | 本机是 Linux；脚本只用 Node API，但未在 macOS 实跑 | 在 macOS 上跑 `npm ci && npm run typecheck && npm test && npm run build && npm run zip` |
 | Mermaid 的 ELK 图（architecture-beta / flowchart-elk） | 主动排除 EPL/GPL 的 elkjs；预期报错 | 若产品必须支持，需要先确认许可证取舍，再引入 ELK 或换布局 |
