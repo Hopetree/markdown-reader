@@ -88,7 +88,7 @@ describe('createMessageHandler', () => {
 
     await expect(handler({ type: 'GET_STATUS' })).resolves.toEqual({
       ok: false,
-      error: '后台错误：storage unavailable',
+      error: '后台操作失败，请重试。',
     });
   });
 

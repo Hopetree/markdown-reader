@@ -89,7 +89,8 @@ describe('readSettings', () => {
     const storage = new MemoryStorage();
     storage.failGet = true;
     const result = await readSettings(storage);
-    expect(result.error).toContain('storage unavailable');
+    expect(result.error).toBe('无法读取设置，已使用默认值。');
+    expect(result.error).not.toContain('storage unavailable');
     expect(result.settings).toEqual(DEFAULT_SETTINGS);
   });
 });
@@ -116,7 +117,8 @@ describe('writeSettings', () => {
     storage.data[SETTINGS_STORAGE_KEY] = { ...DEFAULT_SETTINGS };
     storage.failSet = true;
     const result = await writeSettings(storage, { mermaidEnabled: false });
-    expect(result.error).toContain('quota exceeded');
+    expect(result.error).toBe('无法保存设置，请重试。');
+    expect(result.error).not.toContain('quota exceeded');
     expect(result.settings.mermaidEnabled).toBe(true);
   });
 
@@ -124,7 +126,7 @@ describe('writeSettings', () => {
     const storage = new MemoryStorage();
     storage.failGet = true;
     const result = await writeSettings(storage, { mermaidEnabled: false });
-    expect(result.error).toContain('storage unavailable');
+    expect(result.error).toBe('无法读取设置，已使用默认值。');
     expect(storage.setCalls).toBe(0);
   });
 });

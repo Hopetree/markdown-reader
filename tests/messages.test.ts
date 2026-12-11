@@ -33,6 +33,8 @@ describe('parseExtensionMessage', () => {
     expect(result.ok).toBe(false);
     if (!result.ok) {
       expect(result.error).toContain('扩展消息无效');
+      expect(result.error).not.toContain('unknown shape');
+      expect(result.error).not.toMatch(/invalid|expected|received/i);
     }
   });
 
@@ -49,7 +51,12 @@ describe('parseExtensionMessage', () => {
 
   it('rejects non-objects', () => {
     for (const value of [null, undefined, 'GET_STATUS', 42, []]) {
-      expect(parseExtensionMessage(value).ok).toBe(false);
+      const result = parseExtensionMessage(value);
+      expect(result.ok).toBe(false);
+      if (!result.ok) {
+        expect(result.error).toContain('扩展消息无效');
+        expect(result.error).not.toContain('unknown shape');
+      }
     }
   });
 });
