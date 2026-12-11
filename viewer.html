@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Markdown Reader</title>
+  </head>
+  <body>
+    <header class="app-bar">
+      <div class="brand">Markdown Reader</div>
+      <div class="app-actions">
+        <span id="access-badge" class="badge" hidden></span>
+        <button id="open-file" class="button" type="button">Open file</button>
+        <button id="open-options" class="button button--ghost" type="button">Settings</button>
+      </div>
+    </header>
+
+    <main class="viewer">
+      <section
+        id="dropzone"
+        class="dropzone"
+        role="button"
+        tabindex="0"
+        aria-label="Open a Markdown file"
+      >
+        <h1>Drop a Markdown file here</h1>
+        <p class="dropzone-hint">
+          or <span class="dropzone-link">choose a file</span> from your computer.
+        </p>
+        <p class="dropzone-meta">Supports .md, .markdown, .mdown and .mkd up to 5 MB.</p>
+        <input
+          id="file-input"
+          type="file"
+          accept=".md,.markdown,.mdown,.mkd,text/markdown,text/plain"
+          hidden
+        />
+      </section>
+
+      <p id="access-hint" class="access-hint" hidden>
+        File URL access is off, so double-clicking a .md file will not open this
+        extension. Drag-and-drop above still works. To enable it, open the
+        extension details and turn on “Allow access to file URLs”.
+        <button id="open-extension-settings" class="link-button" type="button">
+          Open extension settings
+        </button>
+      </p>
+
+      <section id="document-panel" class="document-panel" hidden>
+        <div class="document-meta">
+          <span id="document-name" class="document-name"></span>
+          <span id="document-size" class="document-size"></span>
+          <button id="close-document" class="button button--ghost" type="button">
+            Close
+          </button>
+        </div>
+        <article id="preview" class="markdown-body"></article>
+      </section>
+
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </main>
+
+    <script type="module" src="/src/viewer/main.ts"></script>
+  </body>
+</html>

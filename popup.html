@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Markdown Reader</title>
+  </head>
+  <body class="popup">
+    <header class="popup-header">
+      <h1>Markdown Reader</h1>
+      <span id="version" class="version"></span>
+    </header>
+
+    <p id="file-access" class="status-line">Checking file access…</p>
+    <p class="hint">
+      Drop a <code>.md</code> file on any browser tab to preview it. File URL
+      access is only needed for opening files from disk directly.
+    </p>
+
+    <div class="actions">
+      <button id="open-viewer" class="button button--primary" type="button">
+        Open reader
+      </button>
+      <button id="open-options" class="button" type="button">Settings</button>
+    </div>
+
+    <button id="enable-file-access" class="button button--warn" type="button" hidden>
+      Enable file URL access…
+    </button>
+
+    <p id="message" class="message" role="status" aria-live="polite"></p>
+
+    <script type="module" src="/src/popup/main.ts"></script>
+  </body>
+</html>

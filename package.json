@@ -1,0 +1,39 @@
+{
+  "name": "markdown-reader-extension",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Manifest V3 extension that renders local Markdown files in the browser.",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "node scripts/watch.mjs",
+    "typecheck": "tsc --noEmit",
+    "build": "node scripts/build.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "zip": "node scripts/zip.mjs",
+    "version:check": "node scripts/check-tag-version.mjs",
+    "release": "node scripts/release.mjs",
+    "icons": "node scripts/make-icons.mjs",
+    "check:dist": "node scripts/check-dist.mjs"
+  },
+  "dependencies": {
+    "dompurify": "3.5.1",
+    "highlight.js": "11.12.0",
+    "marked": "18.4.1",
+    "mermaid": "12.4.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/chrome": "0.3.10",
+    "@types/node": "22.20.8",
+    "fflate": "0.8.4",
+    "jsdom": "31.2.0",
+    "sharp": "0.35.6",
+    "typescript": "5.9.3",
+    "vite": "7.3.8",
+    "vitest": "4.1.12"
+  }
+}

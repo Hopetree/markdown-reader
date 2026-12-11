@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Markdown Reader — Settings</title>
+  </head>
+  <body class="options">
+    <header class="page-header">
+      <h1>Markdown Reader settings</h1>
+      <p class="subtitle">
+        Preview local Markdown files, including diagrams and highlighted code.
+        <span id="version" class="version"></span>
+      </p>
+    </header>
+
+    <main class="page">
+      <section class="card" aria-labelledby="access-title">
+        <h2 id="access-title">File URL access</h2>
+        <p id="access-status" class="status-line">Checking…</p>
+        <p class="description">
+          Chrome requires a separate permission to open <code>file://</code>
+          pages. Without it, opening a <code>.md</code> file from disk will not
+          trigger the extension, but drag-and-drop in the reader still works.
+        </p>
+        <button id="open-extension-settings" class="button" type="button">
+          Open extension details
+        </button>
+      </section>
+
+      <section class="card" aria-labelledby="render-title">
+        <h2 id="render-title">Rendering</h2>
+
+        <label class="toggle">
+          <input id="mermaid-enabled" type="checkbox" />
+          <span>
+            <strong>Mermaid diagrams</strong>
+            <span class="description">
+              Render <code>```mermaid</code> fenced blocks as flowcharts,
+              sequence diagrams and similar. The renderer is loaded only when a
+              diagram is present.
+            </span>
+          </span>
+        </label>
+
+        <label class="toggle">
+          <input id="highlight-enabled" type="checkbox" />
+          <span>
+            <strong>Code highlighting</strong>
+            <span class="description">
+              Apply syntax highlighting to fenced code blocks with a recognized
+              language. Code is always escaped, highlighted or not.
+            </span>
+          </span>
+        </label>
+
+        <div class="actions">
+          <button id="reset-settings" class="button button--ghost" type="button">
+            Reset to defaults
+          </button>
+          <span id="save-message" class="save-message" role="status" aria-live="polite"></span>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="storage-title">
+        <h2 id="storage-title">Stored data</h2>
+        <p class="description">
+          Only these two switches are persisted, in
+          <code>chrome.storage.local</code> under the key
+          <code>settings</code> with <code>schemaVersion: 1</code>. No document
+          content, file names or browsing data are stored.
+        </p>
+        <p class="description">
+          Settings are read on every use, so they survive service-worker
+          recycling and extension updates. The current schema needs no
+          migration; a future incompatible change will bump
+          <code>schemaVersion</code> and normalize old records.
+        </p>
+      </section>
+
+      <section class="card" aria-labelledby="about-title">
+        <h2 id="about-title">About</h2>
+        <p class="description">
+          Permissions requested: <code>storage</code> (settings) and host
+          access to <code>file:///*</code> (render Markdown files you open).
+          There is no telemetry, no remote code and no network access beyond
+          the page you are already viewing.
+        </p>
+      </section>
+    </main>
+
+    <script type="module" src="/src/options/main.ts"></script>
+  </body>
+</html>
