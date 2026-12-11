@@ -118,3 +118,12 @@ describe('viewer chrome', () => {
     expect(read('src/viewer/main.ts')).toContain('versionLabel.textContent = `v${chrome.runtime.getManifest().version}`');
   });
 });
+
+describe('viewer render failure copy', () => {
+  it('shows Chinese retry status when diagram or document rendering throws', () => {
+    const source = read('src/viewer/main.ts');
+    expect(source).toContain("setStatus('图表渲染失败，请刷新页面后重试。', 'error')");
+    expect(source).toContain("setStatus('无法显示该文档，请刷新页面后重试。', 'error')");
+    expect(source).toMatch(/try \{\s*renderDocument\(doc\);/);
+  });
+});

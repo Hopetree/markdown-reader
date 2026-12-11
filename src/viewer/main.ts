@@ -261,6 +261,7 @@ function renderDocument(doc: OpenDocument): void {
   void renderMermaidDiagrams(article, rendered.diagrams, settings.mermaidEnabled).catch(
     (error: unknown) => {
       console.error('[markdown-reader] diagram rendering failed', error);
+      setStatus('图表渲染失败，请刷新页面后重试。', 'error');
     },
   );
 }
@@ -285,8 +286,13 @@ function activateDocument(id: number): void {
   }
   activeDocumentId = id;
   renderDocumentList();
-  renderDocument(doc);
-  setStatus('');
+  try {
+    renderDocument(doc);
+    setStatus('');
+  } catch (error) {
+    console.error('[markdown-reader] document rendering failed', error);
+    setStatus('无法显示该文档，请刷新页面后重试。', 'error');
+  }
 }
 
 function removeDocument(id: number): void {
