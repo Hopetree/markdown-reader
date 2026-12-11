@@ -30,8 +30,6 @@ interface OpenDocument {
 const dropzone = byId<HTMLElement>('dropzone');
 const fileInput = byId<HTMLInputElement>('file-input');
 const documentPanel = byId<HTMLElement>('document-panel');
-const documentName = byId<HTMLElement>('document-name');
-const documentSize = byId<HTMLElement>('document-size');
 const previewHost = byId<HTMLElement>('preview');
 const documentList = byId<HTMLUListElement>('document-list');
 const documentsEmpty = byId<HTMLElement>('documents-empty');
@@ -222,9 +220,6 @@ function renderDocument(doc: OpenDocument): void {
   article.innerHTML = rendered.html;
   previewHost.replaceChildren(article);
 
-  documentName.textContent = doc.name;
-  documentName.title = doc.name;
-  documentSize.textContent = formatBytes(doc.size);
   documentPanel.hidden = false;
   dropzone.hidden = true;
   document.title = `${doc.name} — Markdown Reader`;
@@ -247,8 +242,6 @@ function showEmptyState(): void {
   documentPanel.hidden = true;
   dropzone.hidden = false;
   previewHost.replaceChildren();
-  documentName.textContent = '';
-  documentSize.textContent = '';
   document.title = 'Markdown Reader';
   outlineEntries = [];
   activeOutlineId = null;
