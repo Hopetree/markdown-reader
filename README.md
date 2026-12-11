@@ -259,7 +259,7 @@ npm run zip
 
 ### 权限与固定版本
 
-- 顶层 `permissions: contents: read`；只有 `release` job 覆盖为 `contents: write`。
+- 顶层 `permissions: contents: read`；只有 `release` job 覆盖为 `contents: write` 并额外申请 `actions: read`（跨 job 下载构建产物所需）；其余权限一律不声明。
 - Node 固定 `22.20.0`，使用官方 `actions/setup-node`。
 - 所有 action 固定到完整 40 位 SHA，并在行尾注释版本：
   - `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1`（v7.0.1）
