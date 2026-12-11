@@ -15,6 +15,7 @@ const surfaces = [
   'src/shared/messages.ts',
   'src/shared/settings.ts',
   'src/shared/dom.ts',
+  'src/shared/file.ts',
   'src/renderer/mermaid.ts',
 ];
 
@@ -79,5 +80,8 @@ describe('localized UI copy', () => {
     }
     expect(missing).toEqual([]);
     expect(read('src/shared/dom.ts')).toContain('请重新加载扩展');
+    expect(read('src/shared/file.ts')).toContain('请选择 Markdown 文件后重试');
+    expect(read('src/content/index.ts')).toContain('请选择其他文件后重试');
+    expect(read('src/content/index.ts')).toContain('请选择更小的文件后重试');
   });
 });

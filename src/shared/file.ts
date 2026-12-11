@@ -21,17 +21,17 @@ export function validateMarkdownFile(
     return {
       ok: false,
       issue: 'not-markdown',
-      message: `“${file.name}”不是 Markdown 文件（支持 .md、.markdown、.mdown、.mkd）。`,
+      message: `“${file.name}”不是 Markdown 文件（支持 .md、.markdown、.mdown、.mkd）。请选择 Markdown 文件后重试。`,
     };
   }
   if (file.size === 0) {
-    return { ok: false, issue: 'empty', message: `“${file.name}”是空文件。` };
+    return { ok: false, issue: 'empty', message: `“${file.name}”是空文件。请选择其他文件后重试。` };
   }
   if (file.size > maxBytes) {
     return {
       ok: false,
       issue: 'too-large',
-      message: `“${file.name}”为 ${file.size} 字节，超过 ${maxBytes} 字节（${formatBytes(maxBytes)}）的上限。`,
+      message: `“${file.name}”为 ${file.size} 字节，超过 ${maxBytes} 字节（${formatBytes(maxBytes)}）的上限。请选择更小的文件后重试。`,
     };
   }
   return { ok: true };

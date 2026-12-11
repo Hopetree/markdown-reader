@@ -289,7 +289,7 @@ function removeDocument(id: number): void {
 async function handleFile(file: File): Promise<void> {
   const validation = validateMarkdownFile(file, MAX_FILE_BYTES);
   if (!validation.ok) {
-    setStatus(`${validation.message} 请重试。`, 'error');
+    setStatus(validation.message, 'error');
     return;
   }
 

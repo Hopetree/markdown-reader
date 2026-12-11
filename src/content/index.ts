@@ -90,7 +90,7 @@ async function main(): Promise<void> {
     return;
   }
   if (source.trim() === '') {
-    showNotice('这个 Markdown 文件是空的。', 'info');
+    showNotice('这个 Markdown 文件是空的，请选择其他文件后重试。', 'info');
     return;
   }
 
@@ -99,7 +99,7 @@ async function main(): Promise<void> {
     showNotice(
       `此文件为 ${formatBytes(byteLength)}，超过 ${formatBytes(
         MAX_FILE_BYTES,
-      )} 的预览上限。已改为显示原始文本。`,
+      )} 的预览上限。已改为显示原始文本；请选择更小的文件后重试。`,
       'error',
     );
     return;
