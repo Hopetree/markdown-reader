@@ -126,4 +126,11 @@ describe('viewer render failure copy', () => {
     expect(source).toContain("setStatus('无法显示该文档，请刷新页面后重试。', 'error')");
     expect(source).toMatch(/try \{\s*renderDocument\(doc\);/);
   });
+
+  it('guards the document close path with the same Chinese retry status', () => {
+    const source = read('src/viewer/main.ts');
+    expect(source).toMatch(/function removeDocument[\s\S]*?runGuarded\(/);
+    expect(source).toMatch(/document removal failed[\s\S]*?无法显示该文档，请刷新页面后重试。/);
+    expect(read('tests/async.test.ts')).toContain("describe('runGuarded'");
+  });
 });

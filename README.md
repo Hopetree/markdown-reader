@@ -50,9 +50,9 @@ npm run build
 | 扩展更新 | 同 `onInstalled`（仅 `reason === 'install'` 才开欢迎页）；`settings.ts` 的 schema 版本 | 更新时不会覆盖已有设置；未实际执行“版本升级”场景，见“未执行/待确认” |
 | 空文件/非 Markdown/超大文件 | `src/shared/file.ts`；`src/viewer/main.ts`；`src/content/index.ts` | 空文件：`“empty.md”是空文件。`；非 md：列出支持的扩展名；>5MB：显示精确字节数与上限；内容脚本对超大文件保留原始文本 |
 | 多文件拖放 | `src/viewer/main.ts` | 合成两个文件 drop：`一次只能拖入一个 Markdown 文件。` |
-| 图表/文档渲染异常 | `src/viewer/main.ts` | 真实 Chromium 注入 `querySelector`/`replaceChildren` 抛错：分别显示 `图表渲染失败，请刷新页面后重试。`、`无法显示该文档，请刷新页面后重试。`，`pageErrors` 为空 |
+| 图表/文档渲染异常 | `src/viewer/main.ts`；`src/shared/async.ts` | 真实 Chromium 注入 `querySelector`/`replaceChildren` 抛错：分别显示 `图表渲染失败，请刷新页面后重试。`、`无法显示该文档，请刷新页面后重试。`；关闭当前文档时强制 `replaceChildren` 抛错同样显示后者，`pageErrors` 为空 |
 | 存储失败/消息失败 | `src/shared/settings.ts`；`src/shared/messages.ts` | 单元测试覆盖 `get`/`set` reject、非法消息、超时；调用方均有 `try/catch` 或 `{ok:false}` 返回 |
-| 核心纯逻辑单测 | `tests/*.test.ts` | `npm test`：12 个文件、**88 tests passed** |
+| 核心纯逻辑单测 | `tests/*.test.ts` | `npm test`：12 个文件、**91 tests passed** |
 | 一条命令构建 | `scripts/build.mjs`；三个 Vite 配置 | `npm run build` 成功，`check-dist` 输出 `dist OK: 20 files, 6.01 MB` |
 | 打包 | `scripts/zip.mjs` | `npm run zip` 生成 `artifacts/markdown-reader-0.1.0.zip`（约 1.54 MB，20 个文件） |
 | CI 流水线 | `.github/workflows/ci.yml` | 本地静态测试校验了触发条件、npm scripts、action SHA、Node 版本、版本不硬编码；**未在 GitHub 实际运行** |
@@ -304,7 +304,7 @@ npm run zip
 
 | 步骤 | 结果 |
 | --- | --- |
-| `npm ci` / `npm run typecheck` / `npm test` / `npm run build` | 通过；测试 88 个全绿；`dist OK: 20 files, 6.01 MB` |
+| `npm ci` / `npm run typecheck` / `npm test` / `npm run build` | 通过；测试 91 个全绿；`dist OK: 20 files, 6.01 MB` |
 | 加载未打包扩展 | `chrome://extensions` 显示 `Unpacked extension Markdown Reader 0.1.0`，大小 6.0 MB，Loaded from `/root/ext-markdown-read/dist`；未看到扩展自身的加载错误卡片 |
 | 打开 `file://.../sample.md` | 自动渲染；标题、列表、任务列表、表格、代码高亮、Mermaid 流程图、引用均出现；无 console/page error |
 | 阅读器文件选择 + 合成拖放 | 均渲染成功 |

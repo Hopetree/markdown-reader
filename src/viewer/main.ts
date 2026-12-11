@@ -7,7 +7,7 @@ import { formatBytes, validateMarkdownFile } from '../shared/file';
 import { sendExtensionMessage } from '../shared/messages';
 import { readSettings } from '../shared/settings';
 import { lookupElement, showBootError } from '../shared/dom';
-import { guardAsync } from '../shared/async';
+import { guardAsync, runGuarded } from '../shared/async';
 import { settingsStorage } from '../shared/storage-area';
 import type { StatusPayload } from '../shared/types';
 import { renderMarkdown } from '../renderer/markdown';
@@ -296,28 +296,36 @@ function activateDocument(id: number): void {
 }
 
 function removeDocument(id: number): void {
-  const index = documents.findIndex((entry) => entry.id === id);
-  if (index === -1) {
-    return;
-  }
+  runGuarded(
+    () => {
+      const index = documents.findIndex((entry) => entry.id === id);
+      if (index === -1) {
+        return;
+      }
 
-  const wasActive = activeDocumentId === id;
-  documents.splice(index, 1);
+      const wasActive = activeDocumentId === id;
+      documents.splice(index, 1);
 
-  if (wasActive) {
-    const next = documents[index] ?? documents[index - 1] ?? null;
-    activeDocumentId = next?.id ?? null;
-  }
+      if (wasActive) {
+        const next = documents[index] ?? documents[index - 1] ?? null;
+        activeDocumentId = next?.id ?? null;
+      }
 
-  renderDocumentList();
-  if (activeDocumentId === null) {
-    showEmptyState();
-    return;
-  }
-  const active = documents.find((entry) => entry.id === activeDocumentId);
-  if (active !== undefined) {
-    renderDocument(active);
-  }
+      renderDocumentList();
+      if (activeDocumentId === null) {
+        showEmptyState();
+        return;
+      }
+      const active = documents.find((entry) => entry.id === activeDocumentId);
+      if (active !== undefined) {
+        renderDocument(active);
+      }
+    },
+    (error) => {
+      console.error('[markdown-reader] document removal failed', error);
+      setStatus('无法显示该文档，请刷新页面后重试。', 'error');
+    },
+  );
 }
 
 async function handleFile(file: File): Promise<void> {

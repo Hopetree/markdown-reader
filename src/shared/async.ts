@@ -9,3 +9,19 @@ export function guardAsync(
 ): void {
   void task.catch(onError);
 }
+
+/**
+ * Runs a synchronous UI mutation behind an error boundary. Renderers can throw
+ * on malformed content; a click handler must not let that become an uncaught
+ * exception, so the caller decides how to surface the failure.
+ */
+export function runGuarded(
+  action: () => void,
+  onError: (error: unknown) => void,
+): void {
+  try {
+    action();
+  } catch (error) {
+    onError(error);
+  }
+}
