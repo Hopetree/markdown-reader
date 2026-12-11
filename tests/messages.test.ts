@@ -32,8 +32,9 @@ describe('parseExtensionMessage', () => {
     const result = parseExtensionMessage({ type: 'EXECUTE_ANYTHING' });
     expect(result.ok).toBe(false);
     if (!result.ok) {
-      expect(result.error).toContain('扩展消息无效');
+      expect(result.error).toBe('扩展消息无效（字段格式不正确）。');
       expect(result.error).not.toContain('unknown shape');
+      expect(result.error).not.toContain('type');
       expect(result.error).not.toMatch(/invalid|expected|received/i);
     }
   });
@@ -42,10 +43,17 @@ describe('parseExtensionMessage', () => {
     expect(parseExtensionMessage({ type: 'GET_STATUS', extra: true }).ok).toBe(false);
   });
 
-  it('rejects a malformed patch', () => {
-    expect(
-      parseExtensionMessage({ type: 'SET_SETTINGS', patch: { mermaidEnabled: 'yes' } }).ok,
-    ).toBe(false);
+  it('rejects a malformed patch without exposing schema paths', () => {
+    const result = parseExtensionMessage({
+      type: 'SET_SETTINGS',
+      patch: { mermaidEnabled: 'yes' },
+    });
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error).toBe('扩展消息无效（字段格式不正确）。');
+      expect(result.error).not.toContain('patch');
+      expect(result.error).not.toContain('mermaidEnabled');
+    }
     expect(parseExtensionMessage({ type: 'SET_SETTINGS', patch: null }).ok).toBe(false);
   });
 

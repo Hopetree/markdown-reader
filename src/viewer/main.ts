@@ -6,18 +6,17 @@ import { isFileSchemeAccessAllowed } from '../shared/file-access';
 import { formatBytes, validateMarkdownFile } from '../shared/file';
 import { sendExtensionMessage } from '../shared/messages';
 import { readSettings } from '../shared/settings';
+import { lookupElement, showBootError } from '../shared/dom';
 import { settingsStorage } from '../shared/storage-area';
 import type { StatusPayload } from '../shared/types';
 import { renderMarkdown } from '../renderer/markdown';
 import { renderMermaidDiagrams } from '../renderer/mermaid';
 import { collectOutline, type OutlineEntry } from './outline';
 
+const missingElements: string[] = [];
+
 function byId<T extends HTMLElement>(id: string): T {
-  const element = document.getElementById(id);
-  if (element === null) {
-    throw new Error(`缺少元素 #${id}`);
-  }
-  return element as T;
+  return lookupElement<T>(id, missingElements);
 }
 
 interface OpenDocument {
@@ -440,7 +439,11 @@ async function init(): Promise<void> {
   }
 }
 
-void init().catch((error: unknown) => {
-  console.error('[markdown-reader] viewer init failed', error);
-  setStatus('Markdown Reader 无法启动，请刷新页面重试。', 'error');
-});
+if (missingElements.length > 0) {
+  showBootError(missingElements);
+} else {
+  void init().catch((error: unknown) => {
+    console.error('[markdown-reader] viewer init failed', error);
+    setStatus('Markdown Reader 无法启动，请刷新页面重试。', 'error');
+  });
+}

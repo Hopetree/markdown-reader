@@ -3,15 +3,14 @@ import { APP_NAME } from '../shared/constants';
 import { isFileSchemeAccessAllowed } from '../shared/file-access';
 import { sendExtensionMessage } from '../shared/messages';
 import { readSettings } from '../shared/settings';
+import { lookupElement, showBootError } from '../shared/dom';
 import { settingsStorage } from '../shared/storage-area';
 import type { StatusPayload } from '../shared/types';
 
+const missingElements: string[] = [];
+
 function byId<T extends HTMLElement>(id: string): T {
-  const element = document.getElementById(id);
-  if (element === null) {
-    throw new Error(`缺少元素 #${id}`);
-  }
-  return element as T;
+  return lookupElement<T>(id, missingElements);
 }
 
 const version = byId<HTMLElement>('version');
@@ -99,7 +98,11 @@ async function init(): Promise<void> {
   }
 }
 
-void init().catch((error: unknown) => {
-  console.error('[markdown-reader] popup init failed', error);
-  setMessage(`${APP_NAME} 无法启动。`, 'error');
-});
+if (missingElements.length > 0) {
+  showBootError(missingElements);
+} else {
+  void init().catch((error: unknown) => {
+    console.error('[markdown-reader] popup init failed', error);
+    setMessage(`${APP_NAME} 无法启动。`, 'error');
+  });
+}

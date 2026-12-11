@@ -9,14 +9,13 @@ import {
   type SettingsPatch,
 } from '../shared/settings';
 import { settingsStorage } from '../shared/storage-area';
+import { lookupElement, showBootError } from '../shared/dom';
 import type { StatusPayload } from '../shared/types';
 
+const missingElements: string[] = [];
+
 function byId<T extends HTMLElement>(id: string): T {
-  const element = document.getElementById(id);
-  if (element === null) {
-    throw new Error(`缺少元素 #${id}`);
-  }
-  return element as T;
+  return lookupElement<T>(id, missingElements);
 }
 
 const version = byId<HTMLElement>('version');
@@ -157,9 +156,13 @@ function init(): void {
   })();
 }
 
-try {
-  init();
-} catch (error) {
-  console.error('[markdown-reader] options init failed', error);
-  setSaveMessage('设置页启动失败，请刷新页面重试。', 'error');
+if (missingElements.length > 0) {
+  showBootError(missingElements);
+} else {
+  try {
+    init();
+  } catch (error) {
+    console.error('[markdown-reader] options init failed', error);
+    setSaveMessage('设置页启动失败，请刷新页面重试。', 'error');
+  }
 }

@@ -39,12 +39,10 @@ export function parseExtensionMessage(raw: unknown): ParseMessageResult {
   if (parsed.success) {
     return { ok: true, message: parsed.data };
   }
-  const firstIssue = parsed.error.issues[0];
-  const detail =
-    firstIssue === undefined
-      ? '未知结构'
-      : `${firstIssue.path.join('.') || '消息'}字段格式不正确`;
-  return { ok: false, error: `扩展消息无效（${detail}）。` };
+  // Keep schema paths and field names in the console only: they are internal
+  // identifiers, not user-facing copy.
+  console.error('[markdown-reader] invalid extension message', parsed.error.issues);
+  return { ok: false, error: '扩展消息无效（字段格式不正确）。' };
 }
 
 export function isMessageResponse(value: unknown): value is MessageResponse {
