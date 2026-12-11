@@ -20,7 +20,7 @@ describe('localized runtime errors', () => {
     );
 
     expect(document.querySelector('.md-mermaid-status')?.textContent).toBe(
-      'Mermaid 图表已在设置中关闭。',
+      '图表已在设置中关闭。',
     );
     expect(document.querySelector('.md-mermaid--disabled')).not.toBeNull();
   });

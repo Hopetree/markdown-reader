@@ -40,7 +40,7 @@ npm run build
 | Mermaid 流程图 | `src/renderer/mermaid.ts`；`src/renderer/mermaid-entry.ts`；`src/renderer/shims/elkjs.ts` | `sample.md` 的 `flowchart TD` 渲染出 1 个 `<svg>`；额外测试 `sequenceDiagram`、`classDiagram`、`flowchart LR` 共 3 个 SVG，0 错误 |
 | Mermaid 错误降级 | `src/renderer/mermaid.ts` | 故意写坏语法：显示中文提示 `图表错误：无法解析该图表，原始代码已保留。`，原始错误详情只写入控制台，并保留原始代码块，不抛出未捕获异常 |
 | HTML 安全过滤 | `src/renderer/markdown.ts`（DOMPurify） | `<script>`、`onerror`、`javascript:` 链接测试：`window.__pwned` 为 false，脚本/事件属性/危险链接数量均为 0 |
-| 设置：Mermaid 开关 | `options.html`；`src/options/main.ts`；`src/shared/settings.ts` | 取消勾选后 `chrome.storage.local.settings.mermaidEnabled=false`；Markdown 页显示“Mermaid 图表已在设置中关闭。”且 0 个 SVG；重新勾选恢复 |
+| 设置：Mermaid 开关 | `options.html`；`src/options/main.ts`；`src/shared/settings.ts` | 取消勾选后 `chrome.storage.local.settings.mermaidEnabled=false`；Markdown 页显示“图表已在设置中关闭。”且 0 个 SVG；重新勾选恢复 |
 | 设置：代码高亮开关 | 同上 | 选项页可切换并持久化；内容页按设置渲染 |
 | 文件网址权限检测与降级 | `src/shared/file-access.ts`；`src/popup/main.ts`；`src/options/main.ts`；`src/viewer/main.ts` | 真实把 profile 的 `newAllowFileAccess` 改为 false 后重启：popup 显示 `文件网址访问：已关闭` 与启用按钮；file:// 页面保持原始文本；阅读器显示关闭提示，但拖放/选择仍能渲染 |
 | Popup | `popup.html`；`src/popup/main.ts` | 实际打开：显示版本 `v0.1.0`、权限状态；`打开阅读器` 打开 `viewer.html`；`设置` 打开 `options.html` |

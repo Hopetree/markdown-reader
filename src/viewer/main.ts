@@ -45,6 +45,7 @@ let activeDocumentId: number | null = null;
 let nextDocumentId = 1;
 let outlineEntries: OutlineEntry[] = [];
 let activeOutlineId: string | null = null;
+let outlineLockUntil = 0;
 let scrollFrame = 0;
 
 let settings = {
@@ -113,6 +114,9 @@ function setActiveOutline(id: string): void {
 }
 
 function updateActiveOutline(): void {
+  if (Date.now() < outlineLockUntil) {
+    return;
+  }
   if (outlineEntries.length === 0) {
     return;
   }
@@ -157,6 +161,7 @@ function renderOutline(entries: OutlineEntry[]): void {
       const heading = document.getElementById(entry.id);
       if (heading !== null) {
         const startY = window.scrollY;
+        outlineLockUntil = Date.now() + 900;
         heading.scrollIntoView({ behavior: 'smooth', block: 'start' });
         setActiveOutline(entry.id);
         // Headless Chromium (and some reduced-motion environments) may not
@@ -171,6 +176,10 @@ function renderOutline(entries: OutlineEntry[]): void {
             root.style.scrollBehavior = previousBehavior;
           }
         }, 350);
+        window.setTimeout(() => {
+          outlineLockUntil = 0;
+          updateActiveOutline();
+        }, 900);
       }
     });
     outlineNav.append(link);

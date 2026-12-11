@@ -63,7 +63,7 @@ export async function renderMermaidDiagrams(
   if (!enabled) {
     for (const element of placeholders) {
       element.classList.add('md-mermaid--disabled');
-      setStatus(element, 'Mermaid 图表已在设置中关闭。');
+      setStatus(element, '图表已在设置中关闭。');
     }
     return;
   }

@@ -38,6 +38,12 @@ describe('localized UI copy', () => {
     }
   });
 
+  it('does not expose third-party product names as UI prose', () => {
+    expect(read('options.html')).not.toMatch(/\bChrome\b/);
+    expect(read('options.html')).not.toContain('Mermaid 图表');
+    expect(read('src/renderer/mermaid.ts')).not.toContain('Mermaid 图表');
+  });
+
   it('does not put chrome:// URLs or schema paths in visible status text', () => {
     for (const file of surfaces) {
       const source = read(file);
