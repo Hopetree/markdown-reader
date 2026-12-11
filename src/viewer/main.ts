@@ -71,7 +71,8 @@ async function openExtensionDetails(): Promise<void> {
       'info',
     );
   } catch {
-    setStatus(`请打开 ${url} 并启用“允许访问文件网址”。`, 'error');
+    console.error('[markdown-reader] could not open extension details', url);
+    setStatus('无法打开扩展详情页，请手动打开扩展管理页并启用文件网址访问。', 'error');
   }
 }
 
@@ -155,7 +156,7 @@ function renderOutline(entries: OutlineEntry[]): void {
       event.preventDefault();
       const heading = document.getElementById(entry.id);
       if (heading !== null) {
-        heading.scrollIntoView({ behavior: 'auto', block: 'start' });
+        heading.scrollIntoView({ behavior: 'smooth', block: 'start' });
         setActiveOutline(entry.id);
       }
     });

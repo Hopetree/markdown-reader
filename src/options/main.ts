@@ -112,7 +112,8 @@ async function openExtensionDetails(): Promise<void> {
       'info',
     );
   } catch {
-    setSaveMessage(`请打开 ${url} 并启用文件网址访问。`, 'error');
+    console.error('[markdown-reader] could not open extension details', url);
+    setSaveMessage('无法打开扩展详情页，请手动打开扩展管理页并启用文件网址访问。', 'error');
   }
 }
 

@@ -19,13 +19,14 @@ describe('safe DOM lookup', () => {
     expect(missing).toEqual(['absent']);
   });
 
-  it('renders a Chinese boot error for missing elements', () => {
+  it('renders a generic Chinese boot error without element ids', () => {
     document.body.innerHTML = '';
     showBootError(['preview', 'outline']);
     expect(document.body.textContent).toContain('页面初始化失败');
-    expect(document.body.textContent).toContain('preview');
-    expect(document.body.textContent).toContain('outline');
+    expect(document.body.textContent).toContain('请重新加载扩展');
+    expect(document.body.textContent).not.toContain('preview');
+    expect(document.body.textContent).not.toContain('outline');
     expect(document.body.querySelector('.status--error')).not.toBeNull();
-    expect(bootErrorMessage(['x'])).toBe('页面初始化失败：缺少元素 x。请重新加载扩展。');
+    expect(bootErrorMessage()).toBe('页面初始化失败，请重新加载扩展。');
   });
 });

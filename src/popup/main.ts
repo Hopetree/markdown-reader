@@ -43,7 +43,8 @@ async function openExtensionDetails(): Promise<void> {
     await chrome.tabs.create({ url });
     window.close();
   } catch {
-    setMessage(`请打开 ${url} 并启用“允许访问文件网址”。`, 'error');
+    console.error('[markdown-reader] could not open extension details', url);
+    setMessage('无法打开扩展详情页，请手动打开扩展管理页并启用文件网址访问。', 'error');
   }
 }
 
@@ -103,6 +104,6 @@ if (missingElements.length > 0) {
 } else {
   void init().catch((error: unknown) => {
     console.error('[markdown-reader] popup init failed', error);
-    setMessage(`${APP_NAME} 无法启动。`, 'error');
+    setMessage(`${APP_NAME} 无法启动，请重新加载扩展。`, 'error');
   });
 }

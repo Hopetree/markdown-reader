@@ -32,7 +32,7 @@ describe('parseExtensionMessage', () => {
     const result = parseExtensionMessage({ type: 'EXECUTE_ANYTHING' });
     expect(result.ok).toBe(false);
     if (!result.ok) {
-      expect(result.error).toBe('扩展消息无效（字段格式不正确）。');
+      expect(result.error).toBe('扩展消息无效（字段格式不正确），请重试。');
       expect(result.error).not.toContain('unknown shape');
       expect(result.error).not.toContain('type');
       expect(result.error).not.toMatch(/invalid|expected|received/i);
@@ -50,7 +50,7 @@ describe('parseExtensionMessage', () => {
     });
     expect(result.ok).toBe(false);
     if (!result.ok) {
-      expect(result.error).toBe('扩展消息无效（字段格式不正确）。');
+      expect(result.error).toBe('扩展消息无效（字段格式不正确），请重试。');
       expect(result.error).not.toContain('patch');
       expect(result.error).not.toContain('mermaidEnabled');
     }

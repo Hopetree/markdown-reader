@@ -42,7 +42,7 @@ export function parseExtensionMessage(raw: unknown): ParseMessageResult {
   // Keep schema paths and field names in the console only: they are internal
   // identifiers, not user-facing copy.
   console.error('[markdown-reader] invalid extension message', parsed.error.issues);
-  return { ok: false, error: '扩展消息无效（字段格式不正确）。' };
+  return { ok: false, error: '扩展消息无效（字段格式不正确），请重试。' };
 }
 
 export function isMessageResponse(value: unknown): value is MessageResponse {
@@ -100,7 +100,7 @@ export async function sendExtensionMessage<T extends MessageType>(
           return;
         }
         if (!isMessageResponse(response)) {
-          finish({ ok: false, error: '扩展返回了无效响应。' });
+          finish({ ok: false, error: '扩展返回了无效响应，请重试。' });
           return;
         }
         if (response.ok) {

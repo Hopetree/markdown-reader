@@ -98,7 +98,7 @@ export async function renderMermaidDiagrams(
     } catch (error) {
       console.error('[markdown-reader] mermaid diagram failed', error);
       element.classList.add('md-mermaid--error');
-      setStatus(element, '图表错误：无法解析该图表，原始代码已保留。');
+      setStatus(element, '图表错误：无法解析该图表，原始代码已保留；请检查语法后重试。');
     }
   }
 }

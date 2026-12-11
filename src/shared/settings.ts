@@ -87,7 +87,7 @@ export async function readSettings(storage: StorageAreaLike): Promise<ReadSettin
     console.error('[markdown-reader] settings read failed', error);
     return {
       settings: { ...DEFAULT_SETTINGS },
-      error: '无法读取设置，已使用默认值。',
+      error: '无法读取设置，已使用默认值；可刷新页面重试。',
       stored: false,
     };
   }
@@ -105,7 +105,7 @@ export async function writeSettings(
   if (!parsed.success) {
     return {
       settings: { ...DEFAULT_SETTINGS },
-      error: '设置参数无效。',
+      error: '设置参数无效，请重试。',
     };
   }
 

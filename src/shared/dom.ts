@@ -18,13 +18,14 @@ export function lookupElement<T extends HTMLElement>(
   return document.createElement('div') as unknown as T;
 }
 
-export function bootErrorMessage(missing: string[]): string {
-  return `页面初始化失败：缺少元素 ${missing.join('、')}。请重新加载扩展。`;
+export function bootErrorMessage(): string {
+  return '页面初始化失败，请重新加载扩展。';
 }
 
 export function showBootError(missing: string[]): void {
+  console.error('[markdown-reader] missing page elements', missing);
   const banner = document.createElement('p');
   banner.className = 'status status--error';
-  banner.textContent = bootErrorMessage(missing);
+  banner.textContent = bootErrorMessage();
   document.body.prepend(banner);
 }

@@ -19,7 +19,7 @@
         <h2 id="access-title">文件网址访问</h2>
         <p id="access-status" class="status-line">正在检查…</p>
         <p class="description">
-          Chrome 需要单独授权才能打开 <code>file://</code> 页面。未授权时，双击磁盘上的
+          Chrome 需要单独授权才能打开本地文件页面。未授权时，双击磁盘上的
           <code>.md</code> 文件不会触发扩展，但阅读器里的拖放仍可使用。
         </p>
         <button id="open-extension-settings" class="button" type="button">
@@ -61,20 +61,17 @@
       <section class="card" aria-labelledby="storage-title">
         <h2 id="storage-title">存储数据</h2>
         <p class="description">
-          只保存上面两个开关，存放在 <code>chrome.storage.local</code> 的
-          <code>settings</code> 键下，并带有 <code>schemaVersion: 1</code>。不保存文档内容、文件名或浏览数据。
+          只保存上面两个开关，保存在扩展的本地存储中，并带有结构版本号 1。不保存文档内容、文件名或浏览数据。
         </p>
         <p class="description">
-          每次使用都会重新读取设置，因此 后台服务被回收或扩展更新后仍能恢复。当前结构不需要迁移；未来若有不兼容改动，会提升
-          <code>schemaVersion</code> 并归一化旧记录。
+          每次使用都会重新读取设置，因此后台服务被回收或扩展更新后仍能恢复。当前结构不需要迁移；未来若有不兼容改动，会提升结构版本号并归一化旧记录。
         </p>
       </section>
 
       <section class="card" aria-labelledby="about-title">
         <h2 id="about-title">关于</h2>
         <p class="description">
-          申请的权限：<code>storage</code>（保存设置）和 <code>file:///*</code>
-          主机访问（渲染你打开的 Markdown 文件）。没有遥测、没有远程代码，也不会访问你正在查看的页面之外的网络。
+          申请的权限：本地存储（保存设置）和本地文件访问（渲染你打开的 Markdown 文件）。没有遥测、没有远程代码，也不会访问你正在查看的页面之外的网络。
         </p>
       </section>
     </main>

@@ -89,7 +89,7 @@ describe('readSettings', () => {
     const storage = new MemoryStorage();
     storage.failGet = true;
     const result = await readSettings(storage);
-    expect(result.error).toBe('无法读取设置，已使用默认值。');
+    expect(result.error).toBe('无法读取设置，已使用默认值；可刷新页面重试。');
     expect(result.error).not.toContain('storage unavailable');
     expect(result.settings).toEqual(DEFAULT_SETTINGS);
   });
@@ -99,7 +99,7 @@ describe('writeSettings', () => {
   it('rejects invalid patches without touching storage', async () => {
     const storage = new MemoryStorage();
     const result = await writeSettings(storage, { mermaidEnabled: 'yes' });
-    expect(result.error).toBe('设置参数无效。');
+    expect(result.error).toBe('设置参数无效，请重试。');
     expect(storage.setCalls).toBe(0);
   });
 
@@ -126,7 +126,7 @@ describe('writeSettings', () => {
     const storage = new MemoryStorage();
     storage.failGet = true;
     const result = await writeSettings(storage, { mermaidEnabled: false });
-    expect(result.error).toBe('无法读取设置，已使用默认值。');
+    expect(result.error).toBe('无法读取设置，已使用默认值；可刷新页面重试。');
     expect(storage.setCalls).toBe(0);
   });
 });
