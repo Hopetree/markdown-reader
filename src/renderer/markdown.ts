@@ -107,7 +107,7 @@ export function renderMarkdown(markdown: string, options: RenderOptions = {}): R
           return [
             `<div class="md-mermaid" data-mermaid-index="${index}">`,
             `<pre class="md-mermaid-source"><code>${escapeHtml(token.text)}</code></pre>`,
-            '<p class="md-mermaid-status">Rendering diagram…</p>',
+            '<p class="md-mermaid-status">正在渲染图表…</p>',
             '</div>\n',
           ].join('');
         }

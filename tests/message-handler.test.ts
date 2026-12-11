@@ -88,7 +88,7 @@ describe('createMessageHandler', () => {
 
     await expect(handler({ type: 'GET_STATUS' })).resolves.toEqual({
       ok: false,
-      error: 'Background error: storage unavailable',
+      error: '后台错误：storage unavailable',
     });
   });
 
@@ -96,13 +96,13 @@ describe('createMessageHandler', () => {
     const deps = makeDeps();
     deps.setSettings.mockResolvedValueOnce({
       settings: DEFAULT_SETTINGS,
-      error: 'Could not save settings.',
+      error: '无法保存设置。',
     });
     const handler = createMessageHandler(deps);
 
     await expect(handler({ type: 'SET_SETTINGS', patch: { highlightEnabled: false } })).resolves.toEqual({
       ok: false,
-      error: 'Could not save settings.',
+      error: '无法保存设置。',
     });
   });
 

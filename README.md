@@ -1,13 +1,13 @@
 # Markdown Reader（Manifest V3 扩展）
 
-把本地 Markdown 文件拖进 Chromium 系浏览器，直接得到排版后的文档预览。预览包含 CommonMark/GFM 基础语法、代码高亮、任务列表、表格，以及 Mermaid 流程图/时序图/类图等增强。阅读器采用左（已打开文档）/ 中（正文）/ 右（标题提纲）三栏布局。
+把本地 Markdown 文件拖进 Chromium 系浏览器，直接得到排版后的文档预览。预览包含 CommonMark/GFM 基础语法、代码高亮、任务列表、表格，以及 Mermaid 流程图/时序图/类图等增强。阅读器采用左（已打开文档 + 标题提纲）/ 右（正文）两栏布局。
 
 - 版本：`0.1.0`（`manifest.json` 是唯一版本来源）
 - 技术基线：Manifest V3、Vite 7、TypeScript 5.9（strict）、ESM
 - 实际装载验证：Chromium 161.0.8214.0（Linux，`--load-extension`），扩展 ID `hcmeajonifhhomomnhcplcmhdkkojiek`
 - GitHub Actions：**仅做了本地静态校验，未在 GitHub 上执行过**（本工作区没有远端、没有推送权限）。推送后第一件事见“CI/CD”一节。
 
-![Markdown 文件三栏预览](docs/screenshots/file-page.png)
+![Markdown 文件两栏预览](docs/screenshots/viewer.png)
 
 ![阅读器空状态（尚未打开文档时）](docs/screenshots/viewer-empty.png)
 
@@ -23,7 +23,7 @@ npm run build
 
 1. 在扩展详情页打开 **“允许访问文件网址 / Allow access to file URLs”**。这是 Chrome 对 `file://` 的独立开关，不是扩展能自己申请的权限。
 2. 把 `.md` 文件拖进任意标签页，或按 `Ctrl+O` 打开本地 `.md` 文件；页面会被替换为阅读视图。
-3. 也可以点击工具栏图标 → **Open reader**，在阅读器页面拖放文件或点击 **Open document** 选择文件。打开后左侧会列出本标签页已打开的文档，中间只显示正文，右侧显示标题提纲；文件网址权限关闭时，阅读器仍可用这种方式工作。
+3. 也可以点击工具栏图标 → **打开阅读器**，在阅读器页面拖放文件或点击 **打开文档** 选择文件。打开后左侧会列出本标签页已打开的文档和标题提纲，右侧只显示正文；文件网址权限关闭时，阅读器仍可用这种方式工作。
 
 ## 功能验收矩阵
 
@@ -32,7 +32,7 @@ npm run build
 | 拖入 Markdown 文件触发预览 | `manifest.json` 的 `content_scripts`（`file:///*`）；`src/content/index.ts`；`src/shared/url.ts` | 真实 Chromium 打开 `file:///.../scratch/sample.md`：`data-md-reader-processed=true`、`#md-reader-root` 存在、标题变为 `sample.md — Markdown Reader` |
 | 阅读器页面拖放/选择文件 | `viewer.html`；`src/viewer/main.ts` | Playwright 驱动真实文件选择框与合成 `drop` 事件：均渲染出 `Dropped` / `Markdown Reader Test` 标题 |
 | 预览态不再显示拖放框 | `viewer.html`；`src/viewer/main.ts`；`src/viewer/viewer.css` | 打开文档后 `#dropzone` 的 `hidden` 为 true、`#document-panel` 可见；只有关闭全部文档回到空状态时拖放框才重新出现 |
-| 三栏布局：左文档菜单 / 中正文 / 右提纲 | `viewer.html`；`src/viewer/viewer.css`；`src/viewer/main.ts` | 真实 Chromium 1280×900：三栏包围盒依次为 24–244 / 264–1006 / 1026–1256，互不重叠；窄屏折叠为两栏/单栏 |
+| 两栏布局：左侧文档菜单 + 提纲 / 右侧正文 | `viewer.html`；`src/viewer/viewer.css`；`src/viewer/main.ts` | 真实 Chromium 1280×900：左栏 280px（24–304），正文 932px（324–1256），互不重叠；≤900px 侧栏折到正文上方，内容占满宽度 |
 | 已打开文档列表、切换与关闭 | `src/viewer/main.ts`；`src/viewer/viewer.css` | 连续打开 `sample.md`、`layout-b.md`：左侧计数 2、当前项高亮；点击列表切换正文与提纲；关闭当前项自动切到下一项；关闭最后一项回到空状态 |
 | 标题提纲与跳转 | `src/viewer/outline.ts`；`src/viewer/main.ts`；`tests/outline.test.ts` | `sample.md` 提纲为 6 项（Markdown Reader Test / Lists / Table / Code / Flowchart / Quote）；点击 Code 后页面滚动且该项高亮；单测覆盖重复标题去重、空标题、Unicode |
 | CommonMark/GFM 基础语法 | `src/renderer/markdown.ts`（marked 18） | `sample.md` 实际渲染出标题、粗斜体、行内代码、链接、嵌套列表、任务列表、表格、引用、代码块；截图见上 |
@@ -40,16 +40,16 @@ npm run build
 | Mermaid 流程图 | `src/renderer/mermaid.ts`；`src/renderer/mermaid-entry.ts`；`src/renderer/shims/elkjs.ts` | `sample.md` 的 `flowchart TD` 渲染出 1 个 `<svg>`；额外测试 `sequenceDiagram`、`classDiagram`、`flowchart LR` 共 3 个 SVG，0 错误 |
 | Mermaid 错误降级 | `src/renderer/mermaid.ts` | 故意写坏语法：显示 `Diagram error: Parse error ...`，并保留原始代码块，不抛出未捕获异常 |
 | HTML 安全过滤 | `src/renderer/markdown.ts`（DOMPurify） | `<script>`、`onerror`、`javascript:` 链接测试：`window.__pwned` 为 false，脚本/事件属性/危险链接数量均为 0 |
-| 设置：Mermaid 开关 | `options.html`；`src/options/main.ts`；`src/shared/settings.ts` | 取消勾选后 `chrome.storage.local.settings.mermaidEnabled=false`；Markdown 页显示“Mermaid diagrams are disabled in settings.”且 0 个 SVG；重新勾选恢复 |
+| 设置：Mermaid 开关 | `options.html`；`src/options/main.ts`；`src/shared/settings.ts` | 取消勾选后 `chrome.storage.local.settings.mermaidEnabled=false`；Markdown 页显示“Mermaid 图表已在设置中关闭。”且 0 个 SVG；重新勾选恢复 |
 | 设置：代码高亮开关 | 同上 | 选项页可切换并持久化；内容页按设置渲染 |
-| 文件网址权限检测与降级 | `src/shared/file-access.ts`；`src/popup/main.ts`；`src/options/main.ts`；`src/viewer/main.ts` | 真实把 profile 的 `newAllowFileAccess` 改为 false 后重启：popup 显示 `File URL access: off` 与启用按钮；file:// 页面保持原始文本；阅读器显示关闭提示，但拖放/选择仍能渲染 |
-| Popup | `popup.html`；`src/popup/main.ts` | 实际打开：显示版本 `v0.1.0`、权限状态；Open reader 打开 `viewer.html`；Settings 打开 `options.html` |
+| 文件网址权限检测与降级 | `src/shared/file-access.ts`；`src/popup/main.ts`；`src/options/main.ts`；`src/viewer/main.ts` | 真实把 profile 的 `newAllowFileAccess` 改为 false 后重启：popup 显示 `文件网址访问：已关闭` 与启用按钮；file:// 页面保持原始文本；阅读器显示关闭提示，但拖放/选择仍能渲染 |
+| Popup | `popup.html`；`src/popup/main.ts` | 实际打开：显示版本 `v0.1.0`、权限状态；`打开阅读器` 打开 `viewer.html`；`设置` 打开 `options.html` |
 | Options | `options.html`；`src/options/main.ts` | 实际打开：权限卡片、两个渲染开关、存储说明、重置默认值、版本信息；切换写入 storage |
-| Service worker 被回收后恢复 | `src/background/service-worker.ts`；`src/shared/message-handler.ts` | 通过 CDP `Target.closeTarget` 关闭 SW，再由 popup 发 `GET_STATUS` 自动拉起；返回 `v0.1.0` / `File URL access: on` |
+| Service worker 被回收后恢复 | `src/background/service-worker.ts`；`src/shared/message-handler.ts` | 通过 CDP `Target.closeTarget` 关闭 SW，再由 popup 发 `GET_STATUS` 自动拉起；返回 `v0.1.0` / `文件网址访问：已开启` |
 | 首次安装 | `src/background/service-worker.ts` 的 `onInstalled` | 首次加载扩展时自动打开 `viewer.html?welcome=1`，显示欢迎说明 |
 | 扩展更新 | 同 `onInstalled`（仅 `reason === 'install'` 才开欢迎页）；`settings.ts` 的 schema 版本 | 更新时不会覆盖已有设置；未实际执行“版本升级”场景，见“未执行/待确认” |
-| 空文件/非 Markdown/超大文件 | `src/shared/file.ts`；`src/viewer/main.ts`；`src/content/index.ts` | 空文件：`"empty.md" is empty.`；非 md：列出支持的扩展名；>5MB：显示精确字节数与上限；内容脚本对超大文件保留原始文本 |
-| 多文件拖放 | `src/viewer/main.ts` | 合成两个文件 drop：`Drop one Markdown file at a time.` |
+| 空文件/非 Markdown/超大文件 | `src/shared/file.ts`；`src/viewer/main.ts`；`src/content/index.ts` | 空文件：`“empty.md”是空文件。`；非 md：列出支持的扩展名；>5MB：显示精确字节数与上限；内容脚本对超大文件保留原始文本 |
+| 多文件拖放 | `src/viewer/main.ts` | 合成两个文件 drop：`一次只能拖入一个 Markdown 文件。` |
 | 存储失败/消息失败 | `src/shared/settings.ts`；`src/shared/messages.ts` | 单元测试覆盖 `get`/`set` reject、非法消息、超时；调用方均有 `try/catch` 或 `{ok:false}` 返回 |
 | 核心纯逻辑单测 | `tests/*.test.ts` | `npm test`：8 个文件、**71 tests passed** |
 | 一条命令构建 | `scripts/build.mjs`；三个 Vite 配置 | `npm run build` 成功，`check-dist` 输出 `dist OK: 20 files, 6.01 MB` |
@@ -133,7 +133,7 @@ npm run dev
 | --- | --- | --- | --- |
 | `storage` | background 初始化默认设置；popup/options/viewer 读写设置；content 读取渲染开关 | 只需保存两个布尔开关和 schema 版本；`chrome.storage.local` 是 MV3 推荐的持久化方式 | 读写失败时使用默认设置并显示错误/提示；不会静默崩溃 |
 | `host_permissions: file:///*` | content script 在本地 Markdown 页自动渲染；viewer 读取用户选择的文件 | 功能就是“打开本地 Markdown 文件”；没有这个匹配，Chrome 不会把 content script 注入 `file://` 页面 | 扩展仍可安装；file:// 页面不自动渲染；阅读器仍可通过文件选择/拖放工作 |
-| Chrome 的“允许访问文件网址”开关 | 用户手动开启 | Chrome 对 `file://` 的独立安全开关，扩展无法自行开启 | popup/options 显示 off 与启用入口；viewer 显示提示；不静默失败 |
+| Chrome 的“允许访问文件网址”开关 | 用户手动开启 | Chrome 对 `file://` 的独立安全开关，扩展无法自行开启 | popup/options 显示 `文件网址访问：已关闭` 与启用入口；viewer 显示提示；不静默失败 |
 
 没有申请 `tabs`、`scripting`、`activeTab`、`<all_urls>` 或任何远程主机权限。`chrome.tabs.create` 不需要 `tabs` 权限；`chrome.runtime.openOptionsPage` 也不需要额外权限。
 
@@ -199,11 +199,11 @@ npm run dev
 | 场景 | 行为 |
 | --- | --- |
 | 非 Markdown 文件 | 阅读器显示支持的扩展名，不渲染 |
-| 空文件 / 仅空白 | 显示 `is empty`，不渲染 |
+| 空文件 / 仅空白 | 显示 `是空文件`，不渲染 |
 | 超过 5MB | 显示精确字节数与上限；content 脚本保留原始文本，不尝试渲染 |
 | 文件读取失败 | `try/catch` 后显示错误状态，不产生未捕获异常 |
-| 网络失败 | 扩展不请求网络；唯一懒加载是扩展包内的 `mermaid.js`，失败时显示 “Could not load the diagram renderer: …” 并保留源码 |
-| 权限关闭/撤销 | popup/options 显示 off + 启用入口；viewer 显示提示但仍支持拖放/选择；file:// 页面不自动渲染 |
+| 网络失败 | 扩展不请求网络；唯一懒加载是扩展包内的 `mermaid.js`，失败时显示“无法加载图表渲染器：…”并保留源码 |
+| 权限关闭/撤销 | popup/options 显示 `文件网址访问：已关闭` + 启用入口；viewer 显示提示但仍支持拖放/选择；file:// 页面不自动渲染 |
 | 存储读失败 | 使用默认设置并显示错误提示 |
 | 存储写失败 | 保留原值/回滚 UI，显示错误 |
 | 空消息/非法消息 | zod 校验失败，返回 `{ok:false,error}`，不抛异常 |
@@ -295,7 +295,7 @@ npm run zip
 ### 环境
 
 - Chromium 161.0.8214.0（Chromium snapshot，Linux x64）
-- 启动参数：`--headless=new --no-sandbox --disable-gpu --no-first-run --disable-default-apps --user-data-dir=var/profile-ext --load-extension=dist --disable-extensions-except=dist --allow-file-access-from-files --remote-debugging-port=9225`
+- 启动参数：`--headless=new --no-sandbox --disable-gpu --no-first-run --disable-default-apps --user-data-dir=var/profile-cn2 --load-extension=dist --disable-extensions-except=dist --allow-file-access-from-files --remote-debugging-port=9229`
 - 扩展 ID：`hcmeajonifhhomomnhcplcmhdkkojiek`
 - Playwright 1.66（`/root/dsh-vscode/node_modules/playwright`）通过 CDP 连接
 
@@ -307,15 +307,15 @@ npm run zip
 | 加载未打包扩展 | `chrome://extensions` 显示 `Unpacked extension Markdown Reader 0.1.0`，大小 6.0 MB，Loaded from `/root/ext-markdown-read/dist`；未看到扩展自身的加载错误卡片 |
 | 打开 `file://.../sample.md` | 自动渲染；标题、列表、任务列表、表格、代码高亮、Mermaid 流程图、引用均出现；无 console/page error |
 | 阅读器文件选择 + 合成拖放 | 均渲染成功 |
-| 三栏布局 + 文档列表 + 提纲 | 真实 Chromium 1280×900：左 220px / 中 742px / 右 230px，三栏不重叠；打开 `sample.md` 后拖放框隐藏，提纲 6 项，点击 Code 滚动并高亮；打开 `layout-b.md` 后列表 2 项，可切换/关闭；关闭最后一项回到空状态 |
-| 响应式折叠 | 同一构建在 900px 宽：左栏 + 正文，提纲移到正文下方；600px 宽：单栏，`scrollWidth` 未超过视口，无横向滚动 |
-| Popup | 版本/权限状态正确；Open reader / Settings 可打开对应页面 |
+| 两栏布局 + 文档列表 + 提纲 | 真实 Chromium 1280×900：左栏 280px、正文 932px，互不重叠；打开 `sample.md` 后拖放框隐藏，提纲 6 项，点击 Code 滚动并高亮；打开 `layout-b.md` 后列表 2 项，可切换/关闭；关闭最后一项回到空状态 |
+| 响应式折叠 | 同一构建在 900px 宽：左侧栏（文档菜单 + 提纲）折到正文上方，正文占满 868px；`scrollWidth` 未超过视口，无横向滚动 |
+| Popup | 版本/权限状态正确；`打开阅读器` / `设置` 可打开对应页面 |
 | Options | 两个开关可保存；storage 值正确；重置默认值可用 |
-| 权限撤销 | popup 显示 off；file:// 页面保持原文；viewer 显示提示但仍可拖放渲染 |
+| 权限撤销 | popup 显示 `文件网址访问：已关闭`；file:// 页面保持原文；viewer 显示提示但仍可拖放渲染 |
 | SW 回收 | CDP 关闭后由 popup 消息自动拉起 |
 | 错误路径 | 坏 Mermaid、危险 HTML、超大文件、空文件、非 md、多文件均有确定提示 |
 | `npm run dev` | 三个 watcher 启动并完成一次构建；`timeout` 结束后无残留进程 |
-| 新三栏 UI 截图 | `docs/screenshots/file-page.png`（sample.md 三栏阅读态）、`docs/screenshots/viewer-empty.png`（空状态） |
+| 新两栏 UI 截图 | `docs/screenshots/viewer.png`（sample.md 两栏阅读态）、`docs/screenshots/viewer-empty.png`（空状态）、`docs/screenshots/content.png`（file:// 内容视图）、`docs/screenshots/popup.png`、`docs/screenshots/options.png` |
 
 ### 未实际执行 / 待确认
 
@@ -339,7 +339,7 @@ npm run zip
 5. **支持扩展名**：`.md`、`.markdown`、`.mdown`、`.mkd`，大小写不敏感。
 6. **Mermaid 布局固定 dagre**；ELK 依赖的图不支持（许可证原因）。
 7. **不持久化文档内容/历史**；只保存两个渲染开关。左侧“已打开文档”列表是当前标签页的内存状态，刷新或关闭标签页即清空；没有把文件内容写进 storage，避免引入额外的隐私/配额/迁移问题。
-8. **UI 仅英文**；没有 i18n、主题系统、账号、遥测（按边界要求不做）。
+8. **UI 为简体中文，品牌名 Markdown Reader 保留英文**；没有 i18n 框架/语言切换、主题系统、账号、遥测（按边界要求不做）。
 
 ### 待确认
 
@@ -358,7 +358,7 @@ npm run zip
 - **仅 `file://`**：不支持 `http(s)://` 上的 Markdown 预览；没有网络抓取。
 - **已打开文档列表不持久化**：只在当前标签页内存中保留，刷新/关闭即清空；重新打开同一路径的文件需要再次选择。
 - **提纲只覆盖标题**：由 `h1`–`h6` 生成，最多 6 级缩进；无标题文档显示空提示，不扫描正文中的加粗/列表作为提纲。
-- **窄屏折叠**：≤980px 时右侧提纲移到正文下方，≤760px 时三栏改为单栏；桌面三栏是主布局。
+- **窄屏折叠**：≤900px 时左侧文档菜单与提纲折到正文上方，≤640px 时两栏改为单列；桌面两栏是主布局。
 - **浏览器差异**：只在 Chromium 161 测试；Chrome/Edge 的较旧版本（最低声明 116）未逐一测试；Firefox/Safari 未支持。
 - **文件网址权限是 Chrome 级开关**：扩展只能检测和引导，不能强制开启；企业策略可能直接禁用。
 - **没有商店签名/公证**：`dist/` 与 zip 是未签名构建，适合本地加载/内部使用。

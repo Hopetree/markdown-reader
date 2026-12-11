@@ -39,12 +39,12 @@ export function createMessageHandler(
             data: { tabId: await deps.openViewer(parsed.message.welcome === true) },
           };
         default:
-          return { ok: false, error: 'Unsupported message type.' };
+          return { ok: false, error: '不支持的消息类型。' };
       }
     } catch (error) {
       return {
         ok: false,
-        error: `Background error: ${errorMessage(error)}`,
+        error: `后台错误：${errorMessage(error)}`,
       };
     }
   };

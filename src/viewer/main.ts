@@ -1,7 +1,7 @@
 import '../renderer/markdown.css';
 import 'highlight.js/styles/github.css';
 import './viewer.css';
-import { MAX_FILE_BYTES } from '../shared/constants';
+import { APP_NAME, MAX_FILE_BYTES } from '../shared/constants';
 import { isFileSchemeAccessAllowed } from '../shared/file-access';
 import { formatBytes, validateMarkdownFile } from '../shared/file';
 import { sendExtensionMessage } from '../shared/messages';
@@ -15,7 +15,7 @@ import { collectOutline, type OutlineEntry } from './outline';
 function byId<T extends HTMLElement>(id: string): T {
   const element = document.getElementById(id);
   if (element === null) {
-    throw new Error(`Missing element #${id}`);
+    throw new Error(`缺少元素 #${id}`);
   }
   return element as T;
 }
@@ -68,11 +68,11 @@ async function openExtensionDetails(): Promise<void> {
   try {
     await chrome.tabs.create({ url });
     setStatus(
-      'Turn on “Allow access to file URLs”, then reload the extension and try the file again.',
+      '请启用“允许访问文件网址”，然后重新加载扩展并重试。',
       'info',
     );
   } catch {
-    setStatus(`Open ${url} and enable “Allow access to file URLs”.`, 'error');
+    setStatus(`请打开 ${url} 并启用“允许访问文件网址”。`, 'error');
   }
 }
 
@@ -96,7 +96,7 @@ function applyStatus(status: StatusPayload): void {
   settings = status.settings;
   accessHint.hidden = status.fileAccess;
   accessBadge.hidden = false;
-  accessBadge.textContent = status.fileAccess ? 'File access on' : 'File access off';
+  accessBadge.textContent = status.fileAccess ? '文件访问：开' : '文件访问：关';
   accessBadge.className = status.fileAccess
     ? 'badge badge--ok'
     : 'badge badge--warn';
@@ -142,8 +142,8 @@ function renderOutline(entries: OutlineEntry[]): void {
   outlineEmpty.hidden = entries.length > 0;
   outlineEmpty.textContent =
     activeDocumentId === null
-      ? 'Open a document to see its outline.'
-      : 'No headings in this document.';
+      ? '打开文档后即可查看提纲。'
+      : '本文档没有标题。';
 
   for (const entry of entries) {
     const link = document.createElement('a');
@@ -156,7 +156,7 @@ function renderOutline(entries: OutlineEntry[]): void {
       event.preventDefault();
       const heading = document.getElementById(entry.id);
       if (heading !== null) {
-        heading.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        heading.scrollIntoView({ behavior: 'auto', block: 'start' });
         setActiveOutline(entry.id);
       }
     });
@@ -201,8 +201,8 @@ function renderDocumentList(): void {
     remove.type = 'button';
     remove.className = 'document-remove';
     remove.textContent = '×';
-    remove.title = `Close ${doc.name}`;
-    remove.setAttribute('aria-label', `Close ${doc.name}`);
+    remove.title = `关闭 ${doc.name}`;
+    remove.setAttribute('aria-label', `关闭 ${doc.name}`);
     remove.addEventListener('click', (event) => {
       event.stopPropagation();
       removeDocument(doc.id);
@@ -222,7 +222,7 @@ function renderDocument(doc: OpenDocument): void {
 
   documentPanel.hidden = false;
   dropzone.hidden = true;
-  document.title = `${doc.name} — Markdown Reader`;
+  document.title = `${doc.name} — ${APP_NAME}`;
   window.scrollTo({ top: 0, behavior: 'auto' });
 
   outlineEntries = collectOutline(article);
@@ -242,7 +242,7 @@ function showEmptyState(): void {
   documentPanel.hidden = true;
   dropzone.hidden = false;
   previewHost.replaceChildren();
-  document.title = 'Markdown Reader';
+  document.title = APP_NAME;
   outlineEntries = [];
   activeOutlineId = null;
   renderOutline([]);
@@ -294,11 +294,11 @@ async function handleFile(file: File): Promise<void> {
   }
 
   setBusy(true);
-  setStatus('Reading file…', 'info');
+  setStatus('正在读取文件…', 'info');
   try {
     const text = await file.text();
     if (text.trim() === '') {
-      setStatus(`"${file.name}" contains only whitespace.`, 'error');
+      setStatus(`“${file.name}”只有空白内容。`, 'error');
       return;
     }
 
@@ -325,11 +325,11 @@ async function handleFile(file: File): Promise<void> {
     if (active !== undefined) {
       renderDocument(active);
     }
-    setStatus(`Opened "${file.name}".`, 'success');
+    setStatus(`已打开“${file.name}”。`, 'success');
   } catch (error) {
     setStatus(
-      `Could not read "${file.name}": ${
-        error instanceof Error ? error.message : 'unknown error'
+      `无法读取“${file.name}”：${
+        error instanceof Error ? error.message : '未知错误'
       }`,
       'error',
     );
@@ -384,7 +384,7 @@ function wireWindowDrop(): void {
       return;
     }
     if (files.length > 1) {
-      setStatus('Drop one Markdown file at a time.', 'error');
+      setStatus('一次只能拖入一个 Markdown 文件。', 'error');
       return;
     }
     const file = files[0];
@@ -418,8 +418,8 @@ async function init(): Promise<void> {
   byId<HTMLButtonElement>('open-options').addEventListener('click', () => {
     void chrome.runtime.openOptionsPage().catch((error: unknown) => {
       setStatus(
-        `Could not open settings: ${
-          error instanceof Error ? error.message : 'unknown error'
+        `无法打开设置：${
+          error instanceof Error ? error.message : '未知错误'
         }`,
         'error',
       );
@@ -434,8 +434,8 @@ async function init(): Promise<void> {
     applyStatus(status);
   } catch (error) {
     setStatus(
-      `Could not read extension status: ${
-        error instanceof Error ? error.message : 'unknown error'
+      `无法读取扩展状态：${
+        error instanceof Error ? error.message : '未知错误'
       }`,
       'error',
     );
@@ -446,7 +446,7 @@ async function init(): Promise<void> {
 
   if (new URLSearchParams(window.location.search).get('welcome') === '1') {
     setStatus(
-      'Welcome! Drop a Markdown file anywhere on this page, or use “Open document”.',
+      '欢迎！把 Markdown 文件拖到本页任意位置，或点击“打开文档”。',
       'info',
     );
   }
@@ -455,8 +455,8 @@ async function init(): Promise<void> {
 void init().catch((error: unknown) => {
   console.error('[markdown-reader] viewer init failed', error);
   setStatus(
-    `Markdown Reader could not start: ${
-      error instanceof Error ? error.message : 'unknown error'
+    `Markdown Reader 无法启动：${
+      error instanceof Error ? error.message : '未知错误'
     }`,
     'error',
   );

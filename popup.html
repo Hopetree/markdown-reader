@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -11,21 +11,20 @@
       <span id="version" class="version"></span>
     </header>
 
-    <p id="file-access" class="status-line">Checking file access…</p>
+    <p id="file-access" class="status-line">正在检查文件网址访问…</p>
     <p class="hint">
-      Drop a <code>.md</code> file on any browser tab to preview it. File URL
-      access is only needed for opening files from disk directly.
+      把 <code>.md</code> 文件拖到任意浏览器标签页即可预览。只有直接打开磁盘文件时才需要文件网址访问权限。
     </p>
 
     <div class="actions">
       <button id="open-viewer" class="button button--primary" type="button">
-        Open reader
+        打开阅读器
       </button>
-      <button id="open-options" class="button" type="button">Settings</button>
+      <button id="open-options" class="button" type="button">设置</button>
     </div>
 
     <button id="enable-file-access" class="button button--warn" type="button" hidden>
-      Enable file URL access…
+      启用文件网址访问…
     </button>
 
     <p id="message" class="message" role="status" aria-live="polite"></p>

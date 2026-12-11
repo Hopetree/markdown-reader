@@ -32,7 +32,7 @@ describe('parseExtensionMessage', () => {
     const result = parseExtensionMessage({ type: 'EXECUTE_ANYTHING' });
     expect(result.ok).toBe(false);
     if (!result.ok) {
-      expect(result.error).toContain('Invalid extension message');
+      expect(result.error).toContain('扩展消息无效');
     }
   });
 

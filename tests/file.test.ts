@@ -29,8 +29,8 @@ describe('validateMarkdownFile', () => {
     expect(result.ok).toBe(false);
     if (!result.ok) {
       expect(result.issue).toBe('too-large');
-      expect(result.message).toContain(`${MAX_FILE_BYTES + 1} bytes`);
-      expect(result.message).toContain(`${MAX_FILE_BYTES} bytes`);
+      expect(result.message).toContain(`${MAX_FILE_BYTES + 1} 字节`);
+      expect(result.message).toContain(`${MAX_FILE_BYTES} 字节`);
     }
   });
 
@@ -48,8 +48,8 @@ describe('formatBytes', () => {
   });
 
   it('handles invalid input', () => {
-    expect(formatBytes(-1)).toBe('unknown size');
-    expect(formatBytes(Number.NaN)).toBe('unknown size');
+    expect(formatBytes(-1)).toBe('大小未知');
+    expect(formatBytes(Number.NaN)).toBe('大小未知');
   });
 });
 

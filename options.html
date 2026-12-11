@@ -1,44 +1,41 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Markdown Reader — Settings</title>
+    <title>Markdown Reader — 设置</title>
   </head>
   <body class="options">
     <header class="page-header">
-      <h1>Markdown Reader settings</h1>
+      <h1>Markdown Reader 设置</h1>
       <p class="subtitle">
-        Preview local Markdown files, including diagrams and highlighted code.
+        预览本地 Markdown 文件，支持图表和代码高亮。
         <span id="version" class="version"></span>
       </p>
     </header>
 
     <main class="page">
       <section class="card" aria-labelledby="access-title">
-        <h2 id="access-title">File URL access</h2>
-        <p id="access-status" class="status-line">Checking…</p>
+        <h2 id="access-title">文件网址访问</h2>
+        <p id="access-status" class="status-line">正在检查…</p>
         <p class="description">
-          Chrome requires a separate permission to open <code>file://</code>
-          pages. Without it, opening a <code>.md</code> file from disk will not
-          trigger the extension, but drag-and-drop in the reader still works.
+          Chrome 需要单独授权才能打开 <code>file://</code> 页面。未授权时，双击磁盘上的
+          <code>.md</code> 文件不会触发扩展，但阅读器里的拖放仍可使用。
         </p>
         <button id="open-extension-settings" class="button" type="button">
-          Open extension details
+          打开扩展详情
         </button>
       </section>
 
       <section class="card" aria-labelledby="render-title">
-        <h2 id="render-title">Rendering</h2>
+        <h2 id="render-title">渲染</h2>
 
         <label class="toggle">
           <input id="mermaid-enabled" type="checkbox" />
           <span>
-            <strong>Mermaid diagrams</strong>
+            <strong>Mermaid 图表</strong>
             <span class="description">
-              Render <code>```mermaid</code> fenced blocks as flowcharts,
-              sequence diagrams and similar. The renderer is loaded only when a
-              diagram is present.
+              把 <code>```mermaid</code> 代码块渲染为流程图、时序图等。仅在文档包含图表时加载渲染器。
             </span>
           </span>
         </label>
@@ -46,45 +43,38 @@
         <label class="toggle">
           <input id="highlight-enabled" type="checkbox" />
           <span>
-            <strong>Code highlighting</strong>
+            <strong>代码高亮</strong>
             <span class="description">
-              Apply syntax highlighting to fenced code blocks with a recognized
-              language. Code is always escaped, highlighted or not.
+              对带语言标记的代码块进行语法高亮。无论是否高亮，代码都会进行转义。
             </span>
           </span>
         </label>
 
         <div class="actions">
           <button id="reset-settings" class="button button--ghost" type="button">
-            Reset to defaults
+            恢复默认设置
           </button>
           <span id="save-message" class="save-message" role="status" aria-live="polite"></span>
         </div>
       </section>
 
       <section class="card" aria-labelledby="storage-title">
-        <h2 id="storage-title">Stored data</h2>
+        <h2 id="storage-title">存储数据</h2>
         <p class="description">
-          Only these two switches are persisted, in
-          <code>chrome.storage.local</code> under the key
-          <code>settings</code> with <code>schemaVersion: 1</code>. No document
-          content, file names or browsing data are stored.
+          只保存上面两个开关，存放在 <code>chrome.storage.local</code> 的
+          <code>settings</code> 键下，并带有 <code>schemaVersion: 1</code>。不保存文档内容、文件名或浏览数据。
         </p>
         <p class="description">
-          Settings are read on every use, so they survive service-worker
-          recycling and extension updates. The current schema needs no
-          migration; a future incompatible change will bump
-          <code>schemaVersion</code> and normalize old records.
+          每次使用都会重新读取设置，因此 service worker 被回收或扩展更新后仍能恢复。当前结构不需要迁移；未来若有不兼容改动，会提升
+          <code>schemaVersion</code> 并归一化旧记录。
         </p>
       </section>
 
       <section class="card" aria-labelledby="about-title">
-        <h2 id="about-title">About</h2>
+        <h2 id="about-title">关于</h2>
         <p class="description">
-          Permissions requested: <code>storage</code> (settings) and host
-          access to <code>file:///*</code> (render Markdown files you open).
-          There is no telemetry, no remote code and no network access beyond
-          the page you are already viewing.
+          申请的权限：<code>storage</code>（保存设置）和 <code>file:///*</code>
+          主机访问（渲染你打开的 Markdown 文件）。没有遥测、没有远程代码，也不会访问你正在查看的页面之外的网络。
         </p>
       </section>
     </main>

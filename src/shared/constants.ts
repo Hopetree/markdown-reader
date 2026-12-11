@@ -1,4 +1,5 @@
 /** Storage key holding the single settings record in chrome.storage.local. */
+export const APP_NAME = 'Markdown Reader';
 export const SETTINGS_STORAGE_KEY = 'settings';
 
 /** Version of the persisted settings shape. Bump only with a migration. */

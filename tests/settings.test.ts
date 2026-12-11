@@ -98,7 +98,7 @@ describe('writeSettings', () => {
   it('rejects invalid patches without touching storage', async () => {
     const storage = new MemoryStorage();
     const result = await writeSettings(storage, { mermaidEnabled: 'yes' });
-    expect(result.error).toBe('Invalid settings patch.');
+    expect(result.error).toBe('设置参数无效。');
     expect(storage.setCalls).toBe(0);
   });
 

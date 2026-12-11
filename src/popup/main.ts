@@ -1,4 +1,5 @@
 import './popup.css';
+import { APP_NAME } from '../shared/constants';
 import { isFileSchemeAccessAllowed } from '../shared/file-access';
 import { sendExtensionMessage } from '../shared/messages';
 import { readSettings } from '../shared/settings';
@@ -8,7 +9,7 @@ import type { StatusPayload } from '../shared/types';
 function byId<T extends HTMLElement>(id: string): T {
   const element = document.getElementById(id);
   if (element === null) {
-    throw new Error(`Missing element #${id}`);
+    throw new Error(`缺少元素 #${id}`);
   }
   return element as T;
 }
@@ -43,7 +44,7 @@ async function openExtensionDetails(): Promise<void> {
     await chrome.tabs.create({ url });
     window.close();
   } catch {
-    setMessage(`Open ${url} and enable “Allow access to file URLs”.`, 'error');
+    setMessage(`请打开 ${url} 并启用“允许访问文件网址”。`, 'error');
   }
 }
 
@@ -58,8 +59,8 @@ async function openViewer(): Promise<void> {
     window.close();
   } catch (error) {
     setMessage(
-      `Could not open the reader: ${
-        error instanceof Error ? error.message : result.ok ? 'the tab was not created' : result.error
+      `无法打开阅读器：${
+        error instanceof Error ? error.message : result.ok ? '标签页未创建' : result.error
       }`,
       'error',
     );
@@ -73,8 +74,8 @@ async function init(): Promise<void> {
   byId<HTMLButtonElement>('open-options').addEventListener('click', () => {
     void chrome.runtime.openOptionsPage().catch((error: unknown) => {
       setMessage(
-        `Could not open settings: ${
-          error instanceof Error ? error.message : 'unknown error'
+        `无法打开设置：${
+          error instanceof Error ? error.message : '未知错误'
         }`,
         'error',
       );
@@ -88,8 +89,8 @@ async function init(): Promise<void> {
     const status = await getStatus();
     version.textContent = `v${status.version}`;
     fileAccessLine.textContent = status.fileAccess
-      ? 'File URL access: on'
-      : 'File URL access: off';
+      ? '文件网址访问：已开启'
+      : '文件网址访问：已关闭';
     fileAccessLine.className = status.fileAccess
       ? 'status-line status-line--ok'
       : 'status-line status-line--warn';
@@ -98,12 +99,12 @@ async function init(): Promise<void> {
       setMessage(status.settingsError, 'error');
     }
   } catch (error) {
-    fileAccessLine.textContent = 'File URL access: unknown';
+    fileAccessLine.textContent = '文件网址访问：未知';
     fileAccessLine.className = 'status-line status-line--warn';
     enableFileAccess.hidden = false;
     setMessage(
-      `Could not read status: ${
-        error instanceof Error ? error.message : 'unknown error'
+      `无法读取状态：${
+        error instanceof Error ? error.message : '未知错误'
       }`,
       'error',
     );
@@ -112,5 +113,5 @@ async function init(): Promise<void> {
 
 void init().catch((error: unknown) => {
   console.error('[markdown-reader] popup init failed', error);
-  setMessage('Markdown Reader could not start.', 'error');
+  setMessage(`${APP_NAME} 无法启动。`, 'error');
 });

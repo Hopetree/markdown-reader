@@ -45,7 +45,7 @@ function errorText(error: unknown): string {
   if (error instanceof Error && error.message !== '') {
     return error.message;
   }
-  return typeof error === 'string' ? error : 'unknown rendering error';
+  return typeof error === 'string' ? error : '未知渲染错误';
 }
 
 /**
@@ -71,7 +71,7 @@ export async function renderMermaidDiagrams(
   if (!enabled) {
     for (const element of placeholders) {
       element.classList.add('md-mermaid--disabled');
-      setStatus(element, 'Mermaid diagrams are disabled in settings.');
+      setStatus(element, 'Mermaid 图表已在设置中关闭。');
     }
     return;
   }
@@ -82,7 +82,7 @@ export async function renderMermaidDiagrams(
   } catch (error) {
     for (const element of placeholders) {
       element.classList.add('md-mermaid--error');
-      setStatus(element, `Could not load the diagram renderer: ${errorText(error)}`);
+      setStatus(element, `无法加载图表渲染器：${errorText(error)}`);
     }
     return;
   }
@@ -98,13 +98,13 @@ export async function renderMermaidDiagrams(
     renderSequence += 1;
     const renderId = `md-mermaid-${Date.now()}-${renderSequence}`;
     try {
-      setStatus(element, 'Rendering diagram…');
+      setStatus(element, '正在渲染图表…');
       const { svg } = await mermaid.render(renderId, diagram.code);
       element.innerHTML = svg;
       element.classList.add('md-mermaid--rendered');
     } catch (error) {
       element.classList.add('md-mermaid--error');
-      setStatus(element, `Diagram error: ${errorText(error)}`);
+      setStatus(element, `图表错误：${errorText(error)}`);
     }
   }
 }

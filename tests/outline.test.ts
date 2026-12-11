@@ -45,7 +45,7 @@ describe('collectOutline', () => {
   it('falls back for empty headings and strips nested markup', () => {
     const root = article('<h2> </h2><h3><code>API</code> Reference</h3>');
     expect(collectOutline(root)).toEqual([
-      { id: 'section-1', level: 2, text: 'Section 1' },
+      { id: 'section-1', level: 2, text: '第 1 节' },
       { id: 'api-reference', level: 3, text: 'API Reference' },
     ]);
   });

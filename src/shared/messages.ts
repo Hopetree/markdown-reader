@@ -44,7 +44,7 @@ export function parseExtensionMessage(raw: unknown): ParseMessageResult {
     firstIssue === undefined
       ? 'unknown shape'
       : `${firstIssue.path.join('.') || 'message'}: ${firstIssue.message}`;
-  return { ok: false, error: `Invalid extension message (${detail}).` };
+  return { ok: false, error: `扩展消息无效（${detail}）。` };
 }
 
 export function isMessageResponse(value: unknown): value is MessageResponse {
@@ -79,7 +79,7 @@ export async function sendExtensionMessage<T extends MessageType>(
         settled = true;
         resolve({
           ok: false,
-          error: 'The extension background service did not respond in time.',
+          error: '扩展后台服务响应超时。',
         });
       }
     }, timeoutMs);
@@ -97,11 +97,11 @@ export async function sendExtensionMessage<T extends MessageType>(
       chrome.runtime.sendMessage(message, (response: unknown) => {
         const runtimeError = chrome.runtime.lastError;
         if (runtimeError) {
-          finish({ ok: false, error: runtimeError.message ?? 'Runtime message failed.' });
+          finish({ ok: false, error: runtimeError.message ?? '运行时消息失败。' });
           return;
         }
         if (!isMessageResponse(response)) {
-          finish({ ok: false, error: 'The extension returned an invalid response.' });
+          finish({ ok: false, error: '扩展返回了无效响应。' });
           return;
         }
         if (response.ok) {
@@ -113,7 +113,7 @@ export async function sendExtensionMessage<T extends MessageType>(
     } catch (error) {
       finish({
         ok: false,
-        error: error instanceof Error ? error.message : 'Could not send runtime message.',
+        error: error instanceof Error ? error.message : '无法发送运行时消息。',
       });
     }
   });

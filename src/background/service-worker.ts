@@ -66,7 +66,7 @@ chrome.runtime.onMessage.addListener((message: unknown, _sender, sendResponse) =
   void handleMessage(message).then(sendResponse, (error: unknown) => {
     sendResponse({
       ok: false,
-      error: error instanceof Error ? error.message : 'Unexpected background error.',
+      error: error instanceof Error ? error.message : '未知后台错误。',
     });
   });
   // Keep the channel open for the async response.

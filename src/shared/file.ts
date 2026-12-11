@@ -21,17 +21,17 @@ export function validateMarkdownFile(
     return {
       ok: false,
       issue: 'not-markdown',
-      message: `"${file.name}" is not a Markdown file (expected .md, .markdown, .mdown or .mkd).`,
+      message: `“${file.name}”不是 Markdown 文件（支持 .md、.markdown、.mdown、.mkd）。`,
     };
   }
   if (file.size === 0) {
-    return { ok: false, issue: 'empty', message: `"${file.name}" is empty.` };
+    return { ok: false, issue: 'empty', message: `“${file.name}”是空文件。` };
   }
   if (file.size > maxBytes) {
     return {
       ok: false,
       issue: 'too-large',
-      message: `"${file.name}" is ${file.size} bytes; the limit is ${maxBytes} bytes (${formatBytes(maxBytes)}).`,
+      message: `“${file.name}”为 ${file.size} 字节，超过 ${maxBytes} 字节（${formatBytes(maxBytes)}）的上限。`,
     };
   }
   return { ok: true };
@@ -40,7 +40,7 @@ export function validateMarkdownFile(
 /** Compact byte formatting for the UI (binary units). */
 export function formatBytes(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes < 0) {
-    return 'unknown size';
+    return '大小未知';
   }
   if (bytes < 1024) {
     return `${bytes} B`;

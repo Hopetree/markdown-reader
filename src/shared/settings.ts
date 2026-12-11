@@ -77,7 +77,7 @@ export function errorMessage(error: unknown): string {
   if (error instanceof Error && error.message !== '') {
     return error.message;
   }
-  return typeof error === 'string' ? error : 'Unknown error';
+  return typeof error === 'string' ? error : '未知错误';
 }
 
 /** Reads and normalizes settings; never throws. */
@@ -93,7 +93,7 @@ export async function readSettings(storage: StorageAreaLike): Promise<ReadSettin
   } catch (error) {
     return {
       settings: { ...DEFAULT_SETTINGS },
-      error: `Could not read settings: ${errorMessage(error)}`,
+      error: `无法读取设置：${errorMessage(error)}`,
       stored: false,
     };
   }
@@ -111,7 +111,7 @@ export async function writeSettings(
   if (!parsed.success) {
     return {
       settings: { ...DEFAULT_SETTINGS },
-      error: 'Invalid settings patch.',
+      error: '设置参数无效。',
     };
   }
 
@@ -127,7 +127,7 @@ export async function writeSettings(
   } catch (error) {
     return {
       settings: current.settings,
-      error: `Could not save settings: ${errorMessage(error)}`,
+      error: `无法保存设置：${errorMessage(error)}`,
     };
   }
 }

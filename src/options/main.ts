@@ -15,7 +15,7 @@ import type { StatusPayload } from '../shared/types';
 function byId<T extends HTMLElement>(id: string): T {
   const element = document.getElementById(id);
   if (element === null) {
-    throw new Error(`Missing element #${id}`);
+    throw new Error(`缺少元素 #${id}`);
   }
   return element as T;
 }
@@ -47,7 +47,7 @@ function setBusy(busy: boolean): void {
 }
 
 function renderAccess(allowed: boolean): void {
-  accessStatus.textContent = allowed ? 'File URL access: on' : 'File URL access: off';
+  accessStatus.textContent = allowed ? '文件网址访问：已开启' : '文件网址访问：已关闭';
   accessStatus.className = allowed ? 'status-line status-line--ok' : 'status-line status-line--warn';
 }
 
@@ -77,7 +77,7 @@ async function loadStatus(): Promise<StatusPayload> {
 
 async function persist(patch: SettingsPatch, onFailure: () => void): Promise<void> {
   setBusy(true);
-  setSaveMessage('Saving…', 'info');
+  setSaveMessage('正在保存…', 'info');
 
   const result = await sendExtensionMessage({ type: 'SET_SETTINGS', patch });
   let next: Settings | null = result.ok ? result.data.settings : null;
@@ -98,10 +98,10 @@ async function persist(patch: SettingsPatch, onFailure: () => void): Promise<voi
 
   if (next !== null) {
     syncControls(next);
-    setSaveMessage('Saved.', 'success');
+    setSaveMessage('已保存。', 'success');
   } else {
     onFailure();
-    setSaveMessage(error ?? 'Could not save settings.', 'error');
+    setSaveMessage(error ?? '无法保存设置。', 'error');
   }
 }
 
@@ -110,11 +110,11 @@ async function openExtensionDetails(): Promise<void> {
   try {
     await chrome.tabs.create({ url });
     setSaveMessage(
-      'Turn on “Allow access to file URLs”, then reload the extension.',
+      '请启用“允许访问文件网址”，然后重新加载扩展。',
       'info',
     );
   } catch {
-    setSaveMessage(`Open ${url} and enable file URL access.`, 'error');
+    setSaveMessage(`请打开 ${url} 并启用文件网址访问。`, 'error');
   }
 }
 
@@ -153,7 +153,7 @@ function init(): void {
     } catch (error) {
       renderAccess(false);
       setSaveMessage(
-        `Could not load settings: ${errorMessage(error)}`,
+        `无法加载设置：${errorMessage(error)}`,
         'error',
       );
     }
@@ -164,5 +164,5 @@ try {
   init();
 } catch (error) {
   console.error('[markdown-reader] options init failed', error);
-  setSaveMessage(`Options page failed to start: ${errorMessage(error)}`, 'error');
+  setSaveMessage(`设置页启动失败：${errorMessage(error)}`, 'error');
 }

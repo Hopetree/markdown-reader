@@ -46,7 +46,7 @@ export function collectOutline(root: ParentNode): OutlineEntry[] {
     return {
       id,
       level: Number(heading.tagName.slice(1)),
-      text: text || `Section ${index + 1}`,
+      text: text || `第 ${index + 1} 节`,
     };
   });
 }
