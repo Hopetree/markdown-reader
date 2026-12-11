@@ -39,6 +39,7 @@ const outlineEmpty = byId<HTMLElement>('outline-empty');
 const statusLine = byId<HTMLElement>('status');
 const accessHint = byId<HTMLElement>('access-hint');
 const accessBadge = byId<HTMLElement>('access-badge');
+const versionLabel = byId<HTMLElement>('version');
 const openExtensionSettings = byId<HTMLButtonElement>('open-extension-settings');
 
 const documents: OpenDocument[] = [];
@@ -96,6 +97,7 @@ async function loadStatus(): Promise<StatusPayload> {
 
 function applyStatus(status: StatusPayload): void {
   settings = status.settings;
+  versionLabel.textContent = `v${status.version}`;
   accessHint.hidden = status.fileAccess;
   accessBadge.hidden = false;
   accessBadge.textContent = status.fileAccess ? '文件访问：开' : '文件访问：关';
@@ -368,7 +370,6 @@ function wireFilePicker(): void {
     }
   });
   byId<HTMLButtonElement>('open-file').addEventListener('click', openPicker);
-  byId<HTMLButtonElement>('new-document').addEventListener('click', openPicker);
 
   fileInput.addEventListener('change', () => {
     const file = fileInput.files?.[0];

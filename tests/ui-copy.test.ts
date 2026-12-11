@@ -103,3 +103,16 @@ describe('localized UI copy', () => {
     expect(read('src/shared/message-handler.ts')).toContain('请刷新页面后重试');
   });
 });
+
+describe('viewer chrome', () => {
+  it('keeps brand, version and actions in the sidebar header', () => {
+    const html = read('viewer.html');
+    expect(html).not.toContain('class="app-bar"');
+    expect(html).toContain('class="sidebar-top"');
+    expect(html).toContain('id="version"');
+    expect(html).toContain('id="open-file"');
+    expect(html).toContain('id="open-options"');
+    expect(html).not.toContain('id="new-document"');
+    expect(read('src/viewer/main.ts')).toContain('versionLabel.textContent = `v${status.version}`');
+  });
+});

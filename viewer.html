@@ -6,25 +6,31 @@
     <title>Markdown Reader</title>
   </head>
   <body>
-    <header class="app-bar">
-      <div class="brand">Markdown Reader</div>
-      <div class="app-actions">
-        <span id="access-badge" class="badge" hidden></span>
-        <button id="open-file" class="button" type="button">打开文档</button>
-        <button id="open-options" class="button button--ghost" type="button">设置</button>
-      </div>
-    </header>
-
     <div class="workspace">
       <aside class="sidebar sidebar--navigation" aria-label="文档与提纲">
+        <div class="sidebar-top">
+          <div class="brand-row">
+            <span class="brand">Markdown Reader</span>
+            <span id="version" class="version"></span>
+          </div>
+          <div class="sidebar-actions">
+            <button id="open-file" class="button button--block" type="button">打开文档</button>
+            <button id="open-options" class="button button--quiet" type="button">设置</button>
+          </div>
+          <div class="access-row">
+            <span id="access-badge" class="badge" hidden></span>
+          </div>
+          <p id="access-hint" class="access-hint" hidden>
+            文件网址访问已关闭，双击 .md 文件不会触发扩展。
+            <button id="open-extension-settings" class="link-button" type="button">启用文件访问</button>
+          </p>
+        </div>
+
         <section class="sidebar-section" aria-labelledby="documents-heading">
           <div class="sidebar-heading">
             <h2 id="documents-heading">文档</h2>
             <span id="document-count" class="count">0</span>
           </div>
-          <button id="new-document" class="button button--block" type="button">
-            打开文档
-          </button>
           <ul id="document-list" class="document-list"></ul>
           <p id="documents-empty" class="sidebar-empty">还没有打开文档。</p>
           <p class="sidebar-note">已打开的文档仅保留在当前标签页。</p>
@@ -40,13 +46,6 @@
       </aside>
 
       <main class="content">
-        <p id="access-hint" class="access-hint" hidden>
-          文件网址访问已关闭，双击 .md 文件不会触发本扩展。你可以把文件拖到本页任意位置，或点击“打开文档”。如需支持文件链接，请打开扩展详情并启用“允许访问文件网址”。
-          <button id="open-extension-settings" class="link-button" type="button">
-            打开扩展设置
-          </button>
-        </p>
-
         <section
           id="dropzone"
           class="dropzone"

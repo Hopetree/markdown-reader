@@ -32,7 +32,7 @@ npm run build
 | 拖入 Markdown 文件触发预览 | `manifest.json` 的 `content_scripts`（`file:///*`）；`src/content/index.ts`；`src/shared/url.ts` | 真实 Chromium 打开 `file:///.../scratch/sample.md`：`data-md-reader-processed=true`、`#md-reader-root` 存在、标题变为 `sample.md — Markdown Reader` |
 | 阅读器页面拖放/选择文件 | `viewer.html`；`src/viewer/main.ts` | Playwright 驱动真实文件选择框与合成 `drop` 事件：均渲染出 `Dropped` / `Markdown Reader Test` 标题 |
 | 预览态不再显示拖放框 | `viewer.html`；`src/viewer/main.ts`；`src/viewer/viewer.css` | 打开文档后 `#dropzone` 的 `hidden` 为 true、`#document-panel` 可见；只有关闭全部文档回到空状态时拖放框才重新出现 |
-| 两栏布局：左侧文档菜单 + 提纲 / 右侧正文 | `viewer.html`；`src/viewer/viewer.css`；`src/viewer/main.ts` | 真实 Chromium 1280×900：左栏 280px（24–304），正文 932px（324–1256），互不重叠；≤900px 侧栏折到正文上方，内容占满宽度 |
+| 两栏布局：左侧顶部品牌/版本/操作 + 文档菜单 + 提纲 / 右侧正文 | `viewer.html`；`src/viewer/viewer.css`；`src/viewer/main.ts` | 真实 Chromium 1280×900：无顶栏；左栏 280px（24–304），正文 932px（324–1256），互不重叠；左栏顶部显示 `Markdown Reader v0.1.0`，`打开文档`/`设置` 均可见；≤900px 侧栏折到正文上方，内容占满宽度 |
 | 已打开文档列表、切换与关闭 | `src/viewer/main.ts`；`src/viewer/viewer.css` | 连续打开 `sample.md`、`layout-b.md`：左侧计数 2、当前项高亮；点击列表切换正文与提纲；关闭当前项自动切到下一项；关闭最后一项回到空状态 |
 | 标题提纲与跳转 | `src/viewer/outline.ts`；`src/viewer/main.ts`；`tests/outline.test.ts` | `sample.md` 提纲为 6 项（Markdown Reader Test / Lists / Table / Code / Flowchart / Quote）；点击 Code 后页面滚动且该项高亮；单测覆盖重复标题去重、空标题、Unicode |
 | CommonMark/GFM 基础语法 | `src/renderer/markdown.ts`（marked 18） | `sample.md` 实际渲染出标题、粗斜体、行内代码、链接、嵌套列表、任务列表、表格、引用、代码块；截图见上 |
@@ -51,7 +51,7 @@ npm run build
 | 空文件/非 Markdown/超大文件 | `src/shared/file.ts`；`src/viewer/main.ts`；`src/content/index.ts` | 空文件：`“empty.md”是空文件。`；非 md：列出支持的扩展名；>5MB：显示精确字节数与上限；内容脚本对超大文件保留原始文本 |
 | 多文件拖放 | `src/viewer/main.ts` | 合成两个文件 drop：`一次只能拖入一个 Markdown 文件。` |
 | 存储失败/消息失败 | `src/shared/settings.ts`；`src/shared/messages.ts` | 单元测试覆盖 `get`/`set` reject、非法消息、超时；调用方均有 `try/catch` 或 `{ok:false}` 返回 |
-| 核心纯逻辑单测 | `tests/*.test.ts` | `npm test`：12 个文件、**86 tests passed** |
+| 核心纯逻辑单测 | `tests/*.test.ts` | `npm test`：12 个文件、**87 tests passed** |
 | 一条命令构建 | `scripts/build.mjs`；三个 Vite 配置 | `npm run build` 成功，`check-dist` 输出 `dist OK: 20 files, 6.01 MB` |
 | 打包 | `scripts/zip.mjs` | `npm run zip` 生成 `artifacts/markdown-reader-0.1.0.zip`（约 1.54 MB，20 个文件） |
 | CI 流水线 | `.github/workflows/ci.yml` | 本地静态测试校验了触发条件、npm scripts、action SHA、Node 版本、版本不硬编码；**未在 GitHub 实际运行** |
@@ -303,7 +303,7 @@ npm run zip
 
 | 步骤 | 结果 |
 | --- | --- |
-| `npm ci` / `npm run typecheck` / `npm test` / `npm run build` | 通过；测试 86 个全绿；`dist OK: 20 files, 6.01 MB` |
+| `npm ci` / `npm run typecheck` / `npm test` / `npm run build` | 通过；测试 87 个全绿；`dist OK: 20 files, 6.01 MB` |
 | 加载未打包扩展 | `chrome://extensions` 显示 `Unpacked extension Markdown Reader 0.1.0`，大小 6.0 MB，Loaded from `/root/ext-markdown-read/dist`；未看到扩展自身的加载错误卡片 |
 | 打开 `file://.../sample.md` | 自动渲染；标题、列表、任务列表、表格、代码高亮、Mermaid 流程图、引用均出现；无 console/page error |
 | 阅读器文件选择 + 合成拖放 | 均渲染成功 |
