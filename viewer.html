@@ -10,54 +10,78 @@
       <div class="brand">Markdown Reader</div>
       <div class="app-actions">
         <span id="access-badge" class="badge" hidden></span>
-        <button id="open-file" class="button" type="button">Open file</button>
+        <button id="open-file" class="button" type="button">Open document</button>
         <button id="open-options" class="button button--ghost" type="button">Settings</button>
       </div>
     </header>
 
-    <main class="viewer">
-      <section
-        id="dropzone"
-        class="dropzone"
-        role="button"
-        tabindex="0"
-        aria-label="Open a Markdown file"
-      >
-        <h1>Drop a Markdown file here</h1>
-        <p class="dropzone-hint">
-          or <span class="dropzone-link">choose a file</span> from your computer.
-        </p>
-        <p class="dropzone-meta">Supports .md, .markdown, .mdown and .mkd up to 5 MB.</p>
-        <input
-          id="file-input"
-          type="file"
-          accept=".md,.markdown,.mdown,.mkd,text/markdown,text/plain"
-          hidden
-        />
-      </section>
-
-      <p id="access-hint" class="access-hint" hidden>
-        File URL access is off, so double-clicking a .md file will not open this
-        extension. Drag-and-drop above still works. To enable it, open the
-        extension details and turn on “Allow access to file URLs”.
-        <button id="open-extension-settings" class="link-button" type="button">
-          Open extension settings
-        </button>
-      </p>
-
-      <section id="document-panel" class="document-panel" hidden>
-        <div class="document-meta">
-          <span id="document-name" class="document-name"></span>
-          <span id="document-size" class="document-size"></span>
-          <button id="close-document" class="button button--ghost" type="button">
-            Close
-          </button>
+    <div class="workspace">
+      <aside class="sidebar sidebar--documents" aria-label="Opened documents">
+        <div class="sidebar-heading">
+          <h2>Documents</h2>
+          <span id="document-count" class="count">0</span>
         </div>
-        <article id="preview" class="markdown-body"></article>
-      </section>
+        <button id="new-document" class="button button--block" type="button">
+          Open document
+        </button>
+        <ul id="document-list" class="document-list"></ul>
+        <p id="documents-empty" class="sidebar-empty">No documents open yet.</p>
+        <p class="sidebar-note">Opened documents stay in this tab.</p>
+      </aside>
 
-      <p id="status" class="status" role="status" aria-live="polite"></p>
-    </main>
+      <main class="content">
+        <p id="access-hint" class="access-hint" hidden>
+          File URL access is off, so double-clicking a .md file will not open this
+          extension. Drag a file anywhere on this page or use “Open document”.
+          To enable file links, open the extension details and turn on
+          “Allow access to file URLs”.
+          <button id="open-extension-settings" class="link-button" type="button">
+            Open extension settings
+          </button>
+        </p>
+
+        <section
+          id="dropzone"
+          class="dropzone"
+          role="button"
+          tabindex="0"
+          aria-label="Open a Markdown file"
+        >
+          <h1>Drop a Markdown file here</h1>
+          <p class="dropzone-hint">
+            or <span class="dropzone-link">choose a file</span> from your computer.
+          </p>
+          <p class="dropzone-meta">Supports .md, .markdown, .mdown and .mkd up to 5 MB.</p>
+        </section>
+
+        <section id="document-panel" class="document-panel" hidden>
+          <header class="document-header">
+            <h1 id="document-name" class="document-title"></h1>
+            <p class="document-subtitle">
+              <span id="document-size" class="document-size"></span>
+            </p>
+          </header>
+          <div id="preview" class="preview-host"></div>
+        </section>
+
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+      </main>
+
+      <aside class="sidebar sidebar--outline" aria-label="Document outline">
+        <div class="sidebar-heading">
+          <h2>Outline</h2>
+        </div>
+        <nav id="outline" class="outline" aria-label="Headings"></nav>
+        <p id="outline-empty" class="sidebar-empty">Open a document to see its outline.</p>
+      </aside>
+    </div>
+
+    <input
+      id="file-input"
+      type="file"
+      accept=".md,.markdown,.mdown,.mkd,text/markdown,text/plain"
+      hidden
+    />
 
     <script type="module" src="/src/viewer/main.ts"></script>
   </body>

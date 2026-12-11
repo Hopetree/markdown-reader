@@ -10,6 +10,7 @@ import { settingsStorage } from '../shared/storage-area';
 import type { StatusPayload } from '../shared/types';
 import { renderMarkdown } from '../renderer/markdown';
 import { renderMermaidDiagrams } from '../renderer/mermaid';
+import { collectOutline, type OutlineEntry } from './outline';
 
 function byId<T extends HTMLElement>(id: string): T {
   const element = document.getElementById(id);
@@ -19,16 +20,35 @@ function byId<T extends HTMLElement>(id: string): T {
   return element as T;
 }
 
+interface OpenDocument {
+  id: number;
+  name: string;
+  size: number;
+  text: string;
+}
+
 const dropzone = byId<HTMLElement>('dropzone');
 const fileInput = byId<HTMLInputElement>('file-input');
 const documentPanel = byId<HTMLElement>('document-panel');
 const documentName = byId<HTMLElement>('document-name');
 const documentSize = byId<HTMLElement>('document-size');
-const preview = byId<HTMLElement>('preview');
+const previewHost = byId<HTMLElement>('preview');
+const documentList = byId<HTMLUListElement>('document-list');
+const documentsEmpty = byId<HTMLElement>('documents-empty');
+const documentCount = byId<HTMLElement>('document-count');
+const outlineNav = byId<HTMLElement>('outline');
+const outlineEmpty = byId<HTMLElement>('outline-empty');
 const statusLine = byId<HTMLElement>('status');
 const accessHint = byId<HTMLElement>('access-hint');
 const accessBadge = byId<HTMLElement>('access-badge');
 const openExtensionSettings = byId<HTMLButtonElement>('open-extension-settings');
+
+const documents: OpenDocument[] = [];
+let activeDocumentId: number | null = null;
+let nextDocumentId = 1;
+let outlineEntries: OutlineEntry[] = [];
+let activeOutlineId: string | null = null;
+let scrollFrame = 0;
 
 let settings = {
   mermaidEnabled: true,
@@ -87,23 +107,190 @@ function applyStatus(status: StatusPayload): void {
   }
 }
 
-function showDocument(file: File, text: string): void {
-  const rendered = renderMarkdown(text, { highlight: settings.highlightEnabled });
-  preview.innerHTML = rendered.html;
-  documentName.textContent = file.name;
-  documentName.title = file.name;
-  documentSize.textContent = formatBytes(file.size);
-  dropzone.hidden = true;
+function setActiveOutline(id: string): void {
+  activeOutlineId = id;
+  for (const link of outlineNav.querySelectorAll<HTMLAnchorElement>('[data-outline-id]')) {
+    link.classList.toggle('is-active', link.dataset.outlineId === id);
+  }
+}
+
+function updateActiveOutline(): void {
+  if (outlineEntries.length === 0) {
+    return;
+  }
+
+  const threshold = 110;
+  let current = outlineEntries[0]?.id ?? null;
+  for (const entry of outlineEntries) {
+    const heading = document.getElementById(entry.id);
+    if (heading === null) {
+      continue;
+    }
+    if (heading.getBoundingClientRect().top <= threshold) {
+      current = entry.id;
+    } else {
+      break;
+    }
+  }
+
+  if (current !== null && current !== activeOutlineId) {
+    setActiveOutline(current);
+  }
+}
+
+function renderOutline(entries: OutlineEntry[]): void {
+  outlineNav.replaceChildren();
+  outlineNav.hidden = entries.length === 0;
+  outlineEmpty.hidden = entries.length > 0;
+  outlineEmpty.textContent =
+    activeDocumentId === null
+      ? 'Open a document to see its outline.'
+      : 'No headings in this document.';
+
+  for (const entry of entries) {
+    const link = document.createElement('a');
+    link.href = `#${entry.id}`;
+    link.className = `outline-link outline-link--level-${entry.level}`;
+    link.dataset.outlineId = entry.id;
+    link.textContent = entry.text;
+    link.title = entry.text;
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+      const heading = document.getElementById(entry.id);
+      if (heading !== null) {
+        heading.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setActiveOutline(entry.id);
+      }
+    });
+    outlineNav.append(link);
+  }
+}
+
+function renderDocumentList(): void {
+  documentList.replaceChildren();
+  documentCount.textContent = String(documents.length);
+  documentsEmpty.hidden = documents.length > 0;
+
+  for (const doc of documents) {
+    const item = document.createElement('li');
+    item.className = 'document-item';
+    if (doc.id === activeDocumentId) {
+      item.classList.add('is-active');
+    }
+
+    const select = document.createElement('button');
+    select.type = 'button';
+    select.className = 'document-select';
+    select.title = doc.name;
+    if (doc.id === activeDocumentId) {
+      select.setAttribute('aria-current', 'true');
+    }
+    select.addEventListener('click', () => {
+      activateDocument(doc.id);
+    });
+
+    const name = document.createElement('span');
+    name.className = 'document-item-name';
+    name.textContent = doc.name;
+
+    const size = document.createElement('span');
+    size.className = 'document-item-size';
+    size.textContent = formatBytes(doc.size);
+
+    select.append(name, size);
+
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'document-remove';
+    remove.textContent = '×';
+    remove.title = `Close ${doc.name}`;
+    remove.setAttribute('aria-label', `Close ${doc.name}`);
+    remove.addEventListener('click', (event) => {
+      event.stopPropagation();
+      removeDocument(doc.id);
+    });
+
+    item.append(select, remove);
+    documentList.append(item);
+  }
+}
+
+function renderDocument(doc: OpenDocument): void {
+  const rendered = renderMarkdown(doc.text, { highlight: settings.highlightEnabled });
+  const article = document.createElement('article');
+  article.className = 'markdown-body';
+  article.innerHTML = rendered.html;
+  previewHost.replaceChildren(article);
+
+  documentName.textContent = doc.name;
+  documentName.title = doc.name;
+  documentSize.textContent = formatBytes(doc.size);
   documentPanel.hidden = false;
-  document.title = `${file.name} — Markdown Reader`;
+  dropzone.hidden = true;
+  document.title = `${doc.name} — Markdown Reader`;
+  window.scrollTo({ top: 0, behavior: 'auto' });
+
+  outlineEntries = collectOutline(article);
+  activeOutlineId = null;
+  renderOutline(outlineEntries);
+  requestAnimationFrame(updateActiveOutline);
+
+  void renderMermaidDiagrams(article, rendered.diagrams, settings.mermaidEnabled).catch(
+    (error: unknown) => {
+      console.error('[markdown-reader] diagram rendering failed', error);
+    },
+  );
+}
+
+function showEmptyState(): void {
+  activeDocumentId = null;
+  documentPanel.hidden = true;
+  dropzone.hidden = false;
+  previewHost.replaceChildren();
+  documentName.textContent = '';
+  documentSize.textContent = '';
+  document.title = 'Markdown Reader';
+  outlineEntries = [];
+  activeOutlineId = null;
+  renderOutline([]);
+  renderDocumentList();
   setStatus('');
-  void renderMermaidDiagrams(
-    preview,
-    rendered.diagrams,
-    settings.mermaidEnabled,
-  ).catch((error: unknown) => {
-    console.error('[markdown-reader] diagram rendering failed', error);
-  });
+}
+
+function activateDocument(id: number): void {
+  const doc = documents.find((entry) => entry.id === id);
+  if (doc === undefined) {
+    return;
+  }
+  activeDocumentId = id;
+  renderDocumentList();
+  renderDocument(doc);
+  setStatus('');
+}
+
+function removeDocument(id: number): void {
+  const index = documents.findIndex((entry) => entry.id === id);
+  if (index === -1) {
+    return;
+  }
+
+  const wasActive = activeDocumentId === id;
+  documents.splice(index, 1);
+
+  if (wasActive) {
+    const next = documents[index] ?? documents[index - 1] ?? null;
+    activeDocumentId = next?.id ?? null;
+  }
+
+  renderDocumentList();
+  if (activeDocumentId === null) {
+    showEmptyState();
+    return;
+  }
+  const active = documents.find((entry) => entry.id === activeDocumentId);
+  if (active !== undefined) {
+    renderDocument(active);
+  }
 }
 
 async function handleFile(file: File): Promise<void> {
@@ -121,7 +308,31 @@ async function handleFile(file: File): Promise<void> {
       setStatus(`"${file.name}" contains only whitespace.`, 'error');
       return;
     }
-    showDocument(file, text);
+
+    const existing = documents.find(
+      (doc) => doc.name === file.name && doc.size === file.size,
+    );
+    if (existing !== undefined) {
+      existing.text = text;
+      activeDocumentId = existing.id;
+    } else {
+      const doc: OpenDocument = {
+        id: nextDocumentId,
+        name: file.name,
+        size: file.size,
+        text,
+      };
+      nextDocumentId += 1;
+      documents.push(doc);
+      activeDocumentId = doc.id;
+    }
+
+    renderDocumentList();
+    const active = documents.find((doc) => doc.id === activeDocumentId);
+    if (active !== undefined) {
+      renderDocument(active);
+    }
+    setStatus(`Opened "${file.name}".`, 'success');
   } catch (error) {
     setStatus(
       `Could not read "${file.name}": ${
@@ -134,23 +345,18 @@ async function handleFile(file: File): Promise<void> {
   }
 }
 
-function closeDocument(): void {
-  preview.replaceChildren();
-  documentPanel.hidden = true;
-  dropzone.hidden = false;
-  document.title = 'Markdown Reader';
-  setStatus('');
-  fileInput.value = '';
-}
+function wireFilePicker(): void {
+  const openPicker = (): void => fileInput.click();
 
-function wireDropzone(): void {
-  dropzone.addEventListener('click', () => fileInput.click());
+  dropzone.addEventListener('click', openPicker);
   dropzone.addEventListener('keydown', (event) => {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
-      fileInput.click();
+      openPicker();
     }
   });
+  byId<HTMLButtonElement>('open-file').addEventListener('click', openPicker);
+  byId<HTMLButtonElement>('new-document').addEventListener('click', openPicker);
 
   fileInput.addEventListener('change', () => {
     const file = fileInput.files?.[0];
@@ -159,7 +365,9 @@ function wireDropzone(): void {
       void handleFile(file);
     }
   });
+}
 
+function wireWindowDrop(): void {
   window.addEventListener('dragenter', (event) => {
     event.preventDefault();
     dropzone.classList.add('is-dragover');
@@ -193,9 +401,27 @@ function wireDropzone(): void {
   });
 }
 
+function wireOutlineScroll(): void {
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (scrollFrame !== 0) {
+        return;
+      }
+      scrollFrame = window.requestAnimationFrame(() => {
+        scrollFrame = 0;
+        updateActiveOutline();
+      });
+    },
+    { passive: true },
+  );
+}
+
 async function init(): Promise<void> {
-  wireDropzone();
-  byId<HTMLButtonElement>('open-file').addEventListener('click', () => fileInput.click());
+  wireFilePicker();
+  wireWindowDrop();
+  wireOutlineScroll();
+
   byId<HTMLButtonElement>('open-options').addEventListener('click', () => {
     void chrome.runtime.openOptionsPage().catch((error: unknown) => {
       setStatus(
@@ -206,7 +432,6 @@ async function init(): Promise<void> {
       );
     });
   });
-  byId<HTMLButtonElement>('close-document').addEventListener('click', closeDocument);
   openExtensionSettings.addEventListener('click', () => {
     void openExtensionDetails();
   });
@@ -223,8 +448,14 @@ async function init(): Promise<void> {
     );
   }
 
+  renderDocumentList();
+  renderOutline([]);
+
   if (new URLSearchParams(window.location.search).get('welcome') === '1') {
-    setStatus('Welcome! Drop a Markdown file anywhere on this page to preview it.', 'info');
+    setStatus(
+      'Welcome! Drop a Markdown file anywhere on this page, or use “Open document”.',
+      'info',
+    );
   }
 }
 
@@ -237,4 +468,3 @@ void init().catch((error: unknown) => {
     'error',
   );
 });
-

@@ -1,13 +1,15 @@
 # Markdown Reader（Manifest V3 扩展）
 
-把本地 Markdown 文件拖进 Chromium 系浏览器，直接得到排版后的文档预览。预览包含 CommonMark/GFM 基础语法、代码高亮、任务列表、表格，以及 Mermaid 流程图/时序图/类图等增强。
+把本地 Markdown 文件拖进 Chromium 系浏览器，直接得到排版后的文档预览。预览包含 CommonMark/GFM 基础语法、代码高亮、任务列表、表格，以及 Mermaid 流程图/时序图/类图等增强。阅读器采用左（已打开文档）/ 中（正文）/ 右（标题提纲）三栏布局。
 
 - 版本：`0.1.0`（`manifest.json` 是唯一版本来源）
 - 技术基线：Manifest V3、Vite 7、TypeScript 5.9（strict）、ESM
 - 实际装载验证：Chromium 161.0.8214.0（Linux，`--load-extension`），扩展 ID `hcmeajonifhhomomnhcplcmhdkkojiek`
 - GitHub Actions：**仅做了本地静态校验，未在 GitHub 上执行过**（本工作区没有远端、没有推送权限）。推送后第一件事见“CI/CD”一节。
 
-![Markdown 文件预览](docs/screenshots/file-page.png)
+![Markdown 文件三栏预览](docs/screenshots/file-page.png)
+
+![阅读器空状态（尚未打开文档时）](docs/screenshots/viewer-empty.png)
 
 ## 快速开始
 
@@ -21,7 +23,7 @@ npm run build
 
 1. 在扩展详情页打开 **“允许访问文件网址 / Allow access to file URLs”**。这是 Chrome 对 `file://` 的独立开关，不是扩展能自己申请的权限。
 2. 把 `.md` 文件拖进任意标签页，或按 `Ctrl+O` 打开本地 `.md` 文件；页面会被替换为阅读视图。
-3. 也可以点击工具栏图标 → **Open reader**，在阅读器页面拖放文件或点击 **Open file** 选择文件。文件网址权限关闭时，阅读器仍可用这种方式工作。
+3. 也可以点击工具栏图标 → **Open reader**，在阅读器页面拖放文件或点击 **Open document** 选择文件。打开后左侧会列出本标签页已打开的文档，中间只显示正文，右侧显示标题提纲；文件网址权限关闭时，阅读器仍可用这种方式工作。
 
 ## 功能验收矩阵
 
@@ -29,6 +31,10 @@ npm run build
 | --- | --- | --- |
 | 拖入 Markdown 文件触发预览 | `manifest.json` 的 `content_scripts`（`file:///*`）；`src/content/index.ts`；`src/shared/url.ts` | 真实 Chromium 打开 `file:///.../scratch/sample.md`：`data-md-reader-processed=true`、`#md-reader-root` 存在、标题变为 `sample.md — Markdown Reader` |
 | 阅读器页面拖放/选择文件 | `viewer.html`；`src/viewer/main.ts` | Playwright 驱动真实文件选择框与合成 `drop` 事件：均渲染出 `Dropped` / `Markdown Reader Test` 标题 |
+| 预览态不再显示拖放框 | `viewer.html`；`src/viewer/main.ts`；`src/viewer/viewer.css` | 打开文档后 `#dropzone` 的 `hidden` 为 true、`#document-panel` 可见；只有关闭全部文档回到空状态时拖放框才重新出现 |
+| 三栏布局：左文档菜单 / 中正文 / 右提纲 | `viewer.html`；`src/viewer/viewer.css`；`src/viewer/main.ts` | 真实 Chromium 1280×900：三栏包围盒依次为 24–244 / 264–1006 / 1026–1256，互不重叠；窄屏折叠为两栏/单栏 |
+| 已打开文档列表、切换与关闭 | `src/viewer/main.ts`；`src/viewer/viewer.css` | 连续打开 `sample.md`、`layout-b.md`：左侧计数 2、当前项高亮；点击列表切换正文与提纲；关闭当前项自动切到下一项；关闭最后一项回到空状态 |
+| 标题提纲与跳转 | `src/viewer/outline.ts`；`src/viewer/main.ts`；`tests/outline.test.ts` | `sample.md` 提纲为 6 项（Markdown Reader Test / Lists / Table / Code / Flowchart / Quote）；点击 Code 后页面滚动且该项高亮；单测覆盖重复标题去重、空标题、Unicode |
 | CommonMark/GFM 基础语法 | `src/renderer/markdown.ts`（marked 18） | `sample.md` 实际渲染出标题、粗斜体、行内代码、链接、嵌套列表、任务列表、表格、引用、代码块；截图见上 |
 | 代码高亮 | `src/renderer/markdown.ts`（highlight.js `lib/common`） | 代码块带 `hljs language-ts` 类，内部有 6 个高亮 `span`；截图可见 TS 代码着色 |
 | Mermaid 流程图 | `src/renderer/mermaid.ts`；`src/renderer/mermaid-entry.ts`；`src/renderer/shims/elkjs.ts` | `sample.md` 的 `flowchart TD` 渲染出 1 个 `<svg>`；额外测试 `sequenceDiagram`、`classDiagram`、`flowchart LR` 共 3 个 SVG，0 错误 |
@@ -45,9 +51,9 @@ npm run build
 | 空文件/非 Markdown/超大文件 | `src/shared/file.ts`；`src/viewer/main.ts`；`src/content/index.ts` | 空文件：`"empty.md" is empty.`；非 md：列出支持的扩展名；>5MB：显示精确字节数与上限；内容脚本对超大文件保留原始文本 |
 | 多文件拖放 | `src/viewer/main.ts` | 合成两个文件 drop：`Drop one Markdown file at a time.` |
 | 存储失败/消息失败 | `src/shared/settings.ts`；`src/shared/messages.ts` | 单元测试覆盖 `get`/`set` reject、非法消息、超时；调用方均有 `try/catch` 或 `{ok:false}` 返回 |
-| 核心纯逻辑单测 | `tests/*.test.ts` | `npm test`：7 个文件、**64 tests passed** |
-| 一条命令构建 | `scripts/build.mjs`；三个 Vite 配置 | `npm run build` 成功，`check-dist` 输出 `dist OK: 20 files, 6.00 MB` |
-| 打包 | `scripts/zip.mjs` | `npm run zip` 生成 `artifacts/markdown-reader-0.1.0.zip`（约 1.53 MB，20 个文件） |
+| 核心纯逻辑单测 | `tests/*.test.ts` | `npm test`：8 个文件、**71 tests passed** |
+| 一条命令构建 | `scripts/build.mjs`；三个 Vite 配置 | `npm run build` 成功，`check-dist` 输出 `dist OK: 20 files, 6.01 MB` |
+| 打包 | `scripts/zip.mjs` | `npm run zip` 生成 `artifacts/markdown-reader-0.1.0.zip`（约 1.54 MB，20 个文件） |
 | CI 流水线 | `.github/workflows/ci.yml` | 本地静态测试校验了触发条件、npm scripts、action SHA、Node 版本、版本不硬编码；**未在 GitHub 实际运行** |
 
 ## 目录结构
@@ -67,6 +73,7 @@ npm run build
 │   ├── popup/main.ts + popup.css
 │   ├── options/main.ts + options.css
 │   ├── viewer/main.ts + viewer.css
+│   ├── viewer/outline.ts         # 标题 id 与提纲生成（纯逻辑，可单测）
 │   ├── renderer/
 │   │   ├── markdown.ts           # marked + DOMPurify + highlight.js
 │   │   ├── mermaid.ts            # 懒加载、逐图渲染、错误降级
@@ -74,7 +81,7 @@ npm run build
 │   │   ├── markdown.css
 │   │   └── shims/elkjs.ts        # 排除 EPL/GPL 的 ELK
 │   └── shared/                   # 常量、类型、zod 消息协议、设置、文件/URL 校验
-├── tests/                        # vitest 单元测试
+├── tests/                        # vitest 单元测试（含 outline.test.ts）
 ├── scripts/                      # build/watch/zip/version/release/icons/check-dist
 ├── public/icons/                 # 16/32/48/128 PNG
 ├── docs/screenshots/             # 实际运行截图
@@ -228,7 +235,7 @@ npm run build
 npm run zip
 ```
 
-- `npm run build` 产出 `dist/`，并运行 `check-dist`；当前产物 20 个文件、约 6.00MB，其中 `mermaid.js` 约 5.6MB（gzip 约 1.3MB），`content.js` 约 326KB（gzip 约 106KB），`content.css` 约 5KB。
+- `npm run build` 产出 `dist/`，并运行 `check-dist`；当前产物 20 个文件、约 6.01MB，其中 `mermaid.js` 约 5.6MB（gzip 约 1.3MB），`content.js` 约 326KB（gzip 约 106KB），`content.css` 约 5KB。
 - `npm run zip` 产出 `artifacts/markdown-reader-0.1.0.zip`；zip 根目录直接是 `manifest.json`、`background.js` 等，便于解压后“加载已解压”。
 - 体积影响：Mermaid 只在页面出现 ` ```mermaid ` 代码块时才懒加载；普通 Markdown 页面不会下载 5.6MB 的 bundle。`content.js` 首屏仍约 326KB，主要来自 marked/DOMPurify/highlight.js。
 - 干净检出可复现：`dist/`、`artifacts/`、`node_modules/`、`*.zip` 都在 `.gitignore` 中；构建只依赖锁文件。
@@ -296,16 +303,19 @@ npm run zip
 
 | 步骤 | 结果 |
 | --- | --- |
-| `npm ci` / `npm run typecheck` / `npm test` / `npm run build` | 通过；测试 64 个全绿；`dist OK: 20 files, 6.00 MB` |
+| `npm ci` / `npm run typecheck` / `npm test` / `npm run build` | 通过；测试 71 个全绿；`dist OK: 20 files, 6.01 MB` |
 | 加载未打包扩展 | `chrome://extensions` 显示 `Unpacked extension Markdown Reader 0.1.0`，大小 6.0 MB，Loaded from `/root/ext-markdown-read/dist`；未看到扩展自身的加载错误卡片 |
 | 打开 `file://.../sample.md` | 自动渲染；标题、列表、任务列表、表格、代码高亮、Mermaid 流程图、引用均出现；无 console/page error |
 | 阅读器文件选择 + 合成拖放 | 均渲染成功 |
+| 三栏布局 + 文档列表 + 提纲 | 真实 Chromium 1280×900：左 220px / 中 742px / 右 230px，三栏不重叠；打开 `sample.md` 后拖放框隐藏，提纲 6 项，点击 Code 滚动并高亮；打开 `layout-b.md` 后列表 2 项，可切换/关闭；关闭最后一项回到空状态 |
+| 响应式折叠 | 同一构建在 900px 宽：左栏 + 正文，提纲移到正文下方；600px 宽：单栏，`scrollWidth` 未超过视口，无横向滚动 |
 | Popup | 版本/权限状态正确；Open reader / Settings 可打开对应页面 |
 | Options | 两个开关可保存；storage 值正确；重置默认值可用 |
 | 权限撤销 | popup 显示 off；file:// 页面保持原文；viewer 显示提示但仍可拖放渲染 |
 | SW 回收 | CDP 关闭后由 popup 消息自动拉起 |
 | 错误路径 | 坏 Mermaid、危险 HTML、超大文件、空文件、非 md、多文件均有确定提示 |
 | `npm run dev` | 三个 watcher 启动并完成一次构建；`timeout` 结束后无残留进程 |
+| 新三栏 UI 截图 | `docs/screenshots/file-page.png`（sample.md 三栏阅读态）、`docs/screenshots/viewer-empty.png`（空状态） |
 
 ### 未实际执行 / 待确认
 
@@ -322,13 +332,13 @@ npm run zip
 
 ### 已采用的最小合理假设
 
-1. **“拖入浏览器”包含两种入口**：拖到已打开的 `file://` Markdown 页面（Chrome 会导航到该文件，content script 接管），或在阅读器页面的拖放区放下文件。没有在任意 `https://` 页面上做全局 drop 拦截，因为那需要更宽的 host 权限/注入范围，违背最小权限。
+1. **“拖入浏览器”包含两种入口**：拖到已打开的 `file://` Markdown 页面（Chrome 会导航到该文件，content script 接管），或在阅读器页面拖放文件。阅读器空状态显示拖放区；打开文档后拖放区隐藏，但仍可直接把文件拖到页面上打开新文档。没有在任意 `https://` 页面上做全局 drop 拦截，因为那需要更宽的 host 权限/注入范围，违背最小权限。
 2. **需要用户开启 Chrome 的“允许访问文件网址”**。这是 Chrome 的安全模型，扩展无法代开；关闭时阅读器仍可通过文件选择/拖放工作。
 3. **Markdown 方言**：CommonMark + GFM（marked 默认），原始 HTML 经 DOMPurify 消毒后保留安全子集。
 4. **文件大小上限 5MB**：功能描述未给上限；5MB 是防止单页渲染卡死的保守值，错误信息给出精确字节数。
 5. **支持扩展名**：`.md`、`.markdown`、`.mdown`、`.mkd`，大小写不敏感。
 6. **Mermaid 布局固定 dagre**；ELK 依赖的图不支持（许可证原因）。
-7. **不持久化文档内容/历史**；只保存两个渲染开关。
+7. **不持久化文档内容/历史**；只保存两个渲染开关。左侧“已打开文档”列表是当前标签页的内存状态，刷新或关闭标签页即清空；没有把文件内容写进 storage，避免引入额外的隐私/配额/迁移问题。
 8. **UI 仅英文**；没有 i18n、主题系统、账号、遥测（按边界要求不做）。
 
 ### 待确认
@@ -346,6 +356,9 @@ npm run zip
 - **Mermaid 体积**：`mermaid.js` 约 5.6MB（gzip 1.3MB），仅在出现 Mermaid 代码块时加载；首屏 content.js 约 326KB。
 - **Mermaid 渲染在 content script 中同步插入 SVG**：超大/复杂图可能造成短暂卡顿；没有 Web Worker。
 - **仅 `file://`**：不支持 `http(s)://` 上的 Markdown 预览；没有网络抓取。
+- **已打开文档列表不持久化**：只在当前标签页内存中保留，刷新/关闭即清空；重新打开同一路径的文件需要再次选择。
+- **提纲只覆盖标题**：由 `h1`–`h6` 生成，最多 6 级缩进；无标题文档显示空提示，不扫描正文中的加粗/列表作为提纲。
+- **窄屏折叠**：≤980px 时右侧提纲移到正文下方，≤760px 时三栏改为单栏；桌面三栏是主布局。
 - **浏览器差异**：只在 Chromium 161 测试；Chrome/Edge 的较旧版本（最低声明 116）未逐一测试；Firefox/Safari 未支持。
 - **文件网址权限是 Chrome 级开关**：扩展只能检测和引导，不能强制开启；企业策略可能直接禁用。
 - **没有商店签名/公证**：`dist/` 与 zip 是未签名构建，适合本地加载/内部使用。
