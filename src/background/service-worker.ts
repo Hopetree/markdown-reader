@@ -64,9 +64,10 @@ const handleMessage = createMessageHandler({
  */
 chrome.runtime.onMessage.addListener((message: unknown, _sender, sendResponse) => {
   void handleMessage(message).then(sendResponse, (error: unknown) => {
+    console.error('[markdown-reader] message dispatch failed', error);
     sendResponse({
       ok: false,
-      error: error instanceof Error ? error.message : '未知后台错误。',
+      error: '后台操作失败，请重试。',
     });
   });
   // Keep the channel open for the async response.

@@ -327,12 +327,8 @@ async function handleFile(file: File): Promise<void> {
     }
     setStatus(`已打开“${file.name}”。`, 'success');
   } catch (error) {
-    setStatus(
-      `无法读取“${file.name}”：${
-        error instanceof Error ? error.message : '未知错误'
-      }`,
-      'error',
-    );
+    console.error('[markdown-reader] could not read file', error);
+    setStatus(`无法读取“${file.name}”，请重试。`, 'error');
   } finally {
     setBusy(false);
   }
@@ -417,12 +413,8 @@ async function init(): Promise<void> {
 
   byId<HTMLButtonElement>('open-options').addEventListener('click', () => {
     void chrome.runtime.openOptionsPage().catch((error: unknown) => {
-      setStatus(
-        `无法打开设置：${
-          error instanceof Error ? error.message : '未知错误'
-        }`,
-        'error',
-      );
+      console.error('[markdown-reader] could not open options', error);
+      setStatus('无法打开设置，请重试。', 'error');
     });
   });
   openExtensionSettings.addEventListener('click', () => {
@@ -433,12 +425,8 @@ async function init(): Promise<void> {
     const status = await loadStatus();
     applyStatus(status);
   } catch (error) {
-    setStatus(
-      `无法读取扩展状态：${
-        error instanceof Error ? error.message : '未知错误'
-      }`,
-      'error',
-    );
+    console.error('[markdown-reader] could not load status', error);
+    setStatus('无法读取扩展状态，请刷新页面重试。', 'error');
   }
 
   renderDocumentList();
@@ -454,10 +442,5 @@ async function init(): Promise<void> {
 
 void init().catch((error: unknown) => {
   console.error('[markdown-reader] viewer init failed', error);
-  setStatus(
-    `Markdown Reader 无法启动：${
-      error instanceof Error ? error.message : '未知错误'
-    }`,
-    'error',
-  );
+  setStatus('Markdown Reader 无法启动，请刷新页面重试。', 'error');
 });

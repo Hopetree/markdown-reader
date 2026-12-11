@@ -40,14 +40,6 @@ function setStatus(container: HTMLElement, message: string): void {
     status.textContent = message;
   }
 }
-
-function errorText(error: unknown): string {
-  if (error instanceof Error && error.message !== '') {
-    return error.message;
-  }
-  return typeof error === 'string' ? error : '未知渲染错误';
-}
-
 /**
  * Replaces each Mermaid placeholder's source view with the rendered SVG.
  * On failure the escaped source remains visible and a readable error is shown.
@@ -80,9 +72,10 @@ export async function renderMermaidDiagrams(
   try {
     mermaid = await loadMermaid();
   } catch (error) {
+    console.error('[markdown-reader] mermaid renderer failed to load', error);
     for (const element of placeholders) {
       element.classList.add('md-mermaid--error');
-      setStatus(element, `无法加载图表渲染器：${errorText(error)}`);
+      setStatus(element, '无法加载图表渲染器，请重试。');
     }
     return;
   }
@@ -103,8 +96,9 @@ export async function renderMermaidDiagrams(
       element.innerHTML = svg;
       element.classList.add('md-mermaid--rendered');
     } catch (error) {
+      console.error('[markdown-reader] mermaid diagram failed', error);
       element.classList.add('md-mermaid--error');
-      setStatus(element, `图表错误：${errorText(error)}`);
+      setStatus(element, '图表错误：无法解析该图表，原始代码已保留。');
     }
   }
 }

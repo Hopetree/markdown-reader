@@ -139,10 +139,5 @@ async function main(): Promise<void> {
 
 void main().catch((error: unknown) => {
   console.error('[markdown-reader] render failed', error);
-  showNotice(
-    `Markdown Reader 无法渲染此文件：${
-      error instanceof Error ? error.message : '未知错误'
-    }`,
-    'error',
-  );
+  showNotice('Markdown Reader 无法渲染此文件，请刷新页面重试。', 'error');
 });

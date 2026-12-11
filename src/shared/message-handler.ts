@@ -1,5 +1,5 @@
 import { parseExtensionMessage, type MessageResponse } from './messages';
-import { errorMessage, type Settings } from './settings';
+import type { Settings } from './settings';
 import type { StatusPayload } from './types';
 
 export interface MessageHandlerDeps {
@@ -42,9 +42,10 @@ export function createMessageHandler(
           return { ok: false, error: '不支持的消息类型。' };
       }
     } catch (error) {
+      console.error('[markdown-reader] message handler failed', error);
       return {
         ok: false,
-        error: `后台错误：${errorMessage(error)}`,
+        error: '后台操作失败，请重试。',
       };
     }
   };

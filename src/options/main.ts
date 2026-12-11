@@ -3,7 +3,6 @@ import { isFileSchemeAccessAllowed } from '../shared/file-access';
 import { sendExtensionMessage } from '../shared/messages';
 import {
   DEFAULT_SETTINGS,
-  errorMessage,
   readSettings,
   writeSettings,
   type Settings,
@@ -151,11 +150,9 @@ function init(): void {
     try {
       renderStatus(await loadStatus());
     } catch (error) {
+      console.error('[markdown-reader] options status load failed', error);
       renderAccess(false);
-      setSaveMessage(
-        `无法加载设置：${errorMessage(error)}`,
-        'error',
-      );
+      setSaveMessage('无法加载设置，请刷新页面重试。', 'error');
     }
   })();
 }
@@ -164,5 +161,5 @@ try {
   init();
 } catch (error) {
   console.error('[markdown-reader] options init failed', error);
-  setSaveMessage(`设置页启动失败：${errorMessage(error)}`, 'error');
+  setSaveMessage('设置页启动失败，请刷新页面重试。', 'error');
 }

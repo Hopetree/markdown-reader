@@ -58,12 +58,8 @@ async function openViewer(): Promise<void> {
     await chrome.tabs.create({ url: chrome.runtime.getURL('viewer.html') });
     window.close();
   } catch (error) {
-    setMessage(
-      `无法打开阅读器：${
-        error instanceof Error ? error.message : result.ok ? '标签页未创建' : result.error
-      }`,
-      'error',
-    );
+    console.error('[markdown-reader] could not open viewer', error);
+    setMessage('无法打开阅读器，请重试。', 'error');
   }
 }
 
@@ -73,12 +69,8 @@ async function init(): Promise<void> {
   });
   byId<HTMLButtonElement>('open-options').addEventListener('click', () => {
     void chrome.runtime.openOptionsPage().catch((error: unknown) => {
-      setMessage(
-        `无法打开设置：${
-          error instanceof Error ? error.message : '未知错误'
-        }`,
-        'error',
-      );
+      console.error('[markdown-reader] could not open options', error);
+      setMessage('无法打开设置，请重试。', 'error');
     });
   });
   enableFileAccess.addEventListener('click', () => {
@@ -99,15 +91,11 @@ async function init(): Promise<void> {
       setMessage(status.settingsError, 'error');
     }
   } catch (error) {
+    console.error('[markdown-reader] popup status load failed', error);
     fileAccessLine.textContent = '文件网址访问：未知';
     fileAccessLine.className = 'status-line status-line--warn';
     enableFileAccess.hidden = false;
-    setMessage(
-      `无法读取状态：${
-        error instanceof Error ? error.message : '未知错误'
-      }`,
-      'error',
-    );
+    setMessage('无法读取扩展状态，请重试。', 'error');
   }
 }
 

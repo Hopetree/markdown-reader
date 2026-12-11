@@ -7,7 +7,7 @@
  * Diagrams that hard-require ELK show a readable error instead of rendering.
  */
 const ELK_DISABLED_MESSAGE =
-  'ELK layout is disabled in this build for licensing reasons. Use a diagram type that supports the dagre layout.';
+  '当前构建因许可证原因禁用了 ELK 布局；请改用支持 dagre 布局的图表类型。';
 
 export default class ELK {
   constructor() {

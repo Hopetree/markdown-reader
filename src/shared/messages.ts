@@ -42,8 +42,8 @@ export function parseExtensionMessage(raw: unknown): ParseMessageResult {
   const firstIssue = parsed.error.issues[0];
   const detail =
     firstIssue === undefined
-      ? 'unknown shape'
-      : `${firstIssue.path.join('.') || 'message'}: ${firstIssue.message}`;
+      ? '未知结构'
+      : `${firstIssue.path.join('.') || '消息'}字段格式不正确`;
   return { ok: false, error: `扩展消息无效（${detail}）。` };
 }
 
@@ -97,7 +97,8 @@ export async function sendExtensionMessage<T extends MessageType>(
       chrome.runtime.sendMessage(message, (response: unknown) => {
         const runtimeError = chrome.runtime.lastError;
         if (runtimeError) {
-          finish({ ok: false, error: runtimeError.message ?? '运行时消息失败。' });
+          console.error('[markdown-reader] runtime message failed', runtimeError);
+          finish({ ok: false, error: '扩展后台服务不可用，请重试。' });
           return;
         }
         if (!isMessageResponse(response)) {
@@ -111,9 +112,10 @@ export async function sendExtensionMessage<T extends MessageType>(
         }
       });
     } catch (error) {
+      console.error('[markdown-reader] could not send runtime message', error);
       finish({
         ok: false,
-        error: error instanceof Error ? error.message : '无法发送运行时消息。',
+        error: '无法向扩展后台发送消息，请重试。',
       });
     }
   });

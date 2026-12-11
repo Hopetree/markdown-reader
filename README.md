@@ -38,7 +38,7 @@ npm run build
 | CommonMark/GFM 基础语法 | `src/renderer/markdown.ts`（marked 18） | `sample.md` 实际渲染出标题、粗斜体、行内代码、链接、嵌套列表、任务列表、表格、引用、代码块；截图见上 |
 | 代码高亮 | `src/renderer/markdown.ts`（highlight.js `lib/common`） | 代码块带 `hljs language-ts` 类，内部有 6 个高亮 `span`；截图可见 TS 代码着色 |
 | Mermaid 流程图 | `src/renderer/mermaid.ts`；`src/renderer/mermaid-entry.ts`；`src/renderer/shims/elkjs.ts` | `sample.md` 的 `flowchart TD` 渲染出 1 个 `<svg>`；额外测试 `sequenceDiagram`、`classDiagram`、`flowchart LR` 共 3 个 SVG，0 错误 |
-| Mermaid 错误降级 | `src/renderer/mermaid.ts` | 故意写坏语法：显示 `Diagram error: Parse error ...`，并保留原始代码块，不抛出未捕获异常 |
+| Mermaid 错误降级 | `src/renderer/mermaid.ts` | 故意写坏语法：显示中文提示 `图表错误：无法解析该图表，原始代码已保留。`，原始错误详情只写入控制台，并保留原始代码块，不抛出未捕获异常 |
 | HTML 安全过滤 | `src/renderer/markdown.ts`（DOMPurify） | `<script>`、`onerror`、`javascript:` 链接测试：`window.__pwned` 为 false，脚本/事件属性/危险链接数量均为 0 |
 | 设置：Mermaid 开关 | `options.html`；`src/options/main.ts`；`src/shared/settings.ts` | 取消勾选后 `chrome.storage.local.settings.mermaidEnabled=false`；Markdown 页显示“Mermaid 图表已在设置中关闭。”且 0 个 SVG；重新勾选恢复 |
 | 设置：代码高亮开关 | 同上 | 选项页可切换并持久化；内容页按设置渲染 |
@@ -51,7 +51,7 @@ npm run build
 | 空文件/非 Markdown/超大文件 | `src/shared/file.ts`；`src/viewer/main.ts`；`src/content/index.ts` | 空文件：`“empty.md”是空文件。`；非 md：列出支持的扩展名；>5MB：显示精确字节数与上限；内容脚本对超大文件保留原始文本 |
 | 多文件拖放 | `src/viewer/main.ts` | 合成两个文件 drop：`一次只能拖入一个 Markdown 文件。` |
 | 存储失败/消息失败 | `src/shared/settings.ts`；`src/shared/messages.ts` | 单元测试覆盖 `get`/`set` reject、非法消息、超时；调用方均有 `try/catch` 或 `{ok:false}` 返回 |
-| 核心纯逻辑单测 | `tests/*.test.ts` | `npm test`：8 个文件、**71 tests passed** |
+| 核心纯逻辑单测 | `tests/*.test.ts` | `npm test`：9 个文件、**73 tests passed** |
 | 一条命令构建 | `scripts/build.mjs`；三个 Vite 配置 | `npm run build` 成功，`check-dist` 输出 `dist OK: 20 files, 6.01 MB` |
 | 打包 | `scripts/zip.mjs` | `npm run zip` 生成 `artifacts/markdown-reader-0.1.0.zip`（约 1.54 MB，20 个文件） |
 | CI 流水线 | `.github/workflows/ci.yml` | 本地静态测试校验了触发条件、npm scripts、action SHA、Node 版本、版本不硬编码；**未在 GitHub 实际运行** |
@@ -295,7 +295,7 @@ npm run zip
 ### 环境
 
 - Chromium 161.0.8214.0（Chromium snapshot，Linux x64）
-- 启动参数：`--headless=new --no-sandbox --disable-gpu --no-first-run --disable-default-apps --user-data-dir=var/profile-cn2 --load-extension=dist --disable-extensions-except=dist --allow-file-access-from-files --remote-debugging-port=9229`
+- 启动参数：`--headless=new --no-sandbox --disable-gpu --no-first-run --disable-default-apps --user-data-dir=var/profile-final3 --load-extension=dist --disable-extensions-except=dist --allow-file-access-from-files --remote-debugging-port=9231`
 - 扩展 ID：`hcmeajonifhhomomnhcplcmhdkkojiek`
 - Playwright 1.66（`/root/dsh-vscode/node_modules/playwright`）通过 CDP 连接
 
@@ -303,7 +303,7 @@ npm run zip
 
 | 步骤 | 结果 |
 | --- | --- |
-| `npm ci` / `npm run typecheck` / `npm test` / `npm run build` | 通过；测试 71 个全绿；`dist OK: 20 files, 6.01 MB` |
+| `npm ci` / `npm run typecheck` / `npm test` / `npm run build` | 通过；测试 73 个全绿；`dist OK: 20 files, 6.01 MB` |
 | 加载未打包扩展 | `chrome://extensions` 显示 `Unpacked extension Markdown Reader 0.1.0`，大小 6.0 MB，Loaded from `/root/ext-markdown-read/dist`；未看到扩展自身的加载错误卡片 |
 | 打开 `file://.../sample.md` | 自动渲染；标题、列表、任务列表、表格、代码高亮、Mermaid 流程图、引用均出现；无 console/page error |
 | 阅读器文件选择 + 合成拖放 | 均渲染成功 |
@@ -313,7 +313,7 @@ npm run zip
 | Options | 两个开关可保存；storage 值正确；重置默认值可用 |
 | 权限撤销 | popup 显示 `文件网址访问：已关闭`；file:// 页面保持原文；viewer 显示提示但仍可拖放渲染 |
 | SW 回收 | CDP 关闭后由 popup 消息自动拉起 |
-| 错误路径 | 坏 Mermaid、危险 HTML、超大文件、空文件、非 md、多文件均有确定提示 |
+| 错误路径 | 坏 Mermaid、危险 HTML、超大文件、空文件、非 md、多文件均有确定提示；坏 Mermaid 显示 `图表错误：无法解析该图表，原始代码已保留。`，原始解析详情只写入控制台 |
 | `npm run dev` | 三个 watcher 启动并完成一次构建；`timeout` 结束后无残留进程 |
 | 新两栏 UI 截图 | `docs/screenshots/viewer.png`（sample.md 两栏阅读态）、`docs/screenshots/viewer-empty.png`（空状态）、`docs/screenshots/content.png`（file:// 内容视图）、`docs/screenshots/popup.png`、`docs/screenshots/options.png` |
 

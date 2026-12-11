@@ -73,13 +73,6 @@ export interface WriteSettingsResult {
   error: string | null;
 }
 
-export function errorMessage(error: unknown): string {
-  if (error instanceof Error && error.message !== '') {
-    return error.message;
-  }
-  return typeof error === 'string' ? error : '未知错误';
-}
-
 /** Reads and normalizes settings; never throws. */
 export async function readSettings(storage: StorageAreaLike): Promise<ReadSettingsResult> {
   try {
@@ -91,9 +84,10 @@ export async function readSettings(storage: StorageAreaLike): Promise<ReadSettin
       stored,
     };
   } catch (error) {
+    console.error('[markdown-reader] settings read failed', error);
     return {
       settings: { ...DEFAULT_SETTINGS },
-      error: `无法读取设置：${errorMessage(error)}`,
+      error: '无法读取设置，已使用默认值。',
       stored: false,
     };
   }
@@ -125,9 +119,10 @@ export async function writeSettings(
     await storage.set({ [SETTINGS_STORAGE_KEY]: next });
     return { settings: next, error: null };
   } catch (error) {
+    console.error('[markdown-reader] settings write failed', error);
     return {
       settings: current.settings,
-      error: `无法保存设置：${errorMessage(error)}`,
+      error: '无法保存设置，请重试。',
     };
   }
 }
