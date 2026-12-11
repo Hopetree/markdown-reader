@@ -39,7 +39,7 @@ export function createMessageHandler(
             data: { tabId: await deps.openViewer(parsed.message.welcome === true) },
           };
         default:
-          return { ok: false, error: '不支持的消息类型。' };
+          return { ok: false, error: '不支持的消息类型，请刷新页面后重试。' };
       }
     } catch (error) {
       console.error('[markdown-reader] message handler failed', error);
