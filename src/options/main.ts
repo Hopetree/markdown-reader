@@ -10,6 +10,7 @@ import {
 } from '../shared/settings';
 import { settingsStorage } from '../shared/storage-area';
 import { lookupElement, showBootError } from '../shared/dom';
+import { guardAsync } from '../shared/async';
 import type { StatusPayload } from '../shared/types';
 
 const missingElements: string[] = [];
@@ -74,33 +75,47 @@ async function loadStatus(): Promise<StatusPayload> {
 }
 
 async function persist(patch: SettingsPatch, onFailure: () => void): Promise<void> {
-  setBusy(true);
-  setSaveMessage('正在保存…', 'info');
+  try {
+    setBusy(true);
+    setSaveMessage('正在保存…', 'info');
 
-  const result = await sendExtensionMessage({ type: 'SET_SETTINGS', patch });
-  let next: Settings | null = result.ok ? result.data.settings : null;
-  let error: string | null = result.ok ? null : result.error;
+    const result = await sendExtensionMessage({ type: 'SET_SETTINGS', patch });
+    let next: Settings | null = result.ok ? result.data.settings : null;
+    let error: string | null = result.ok ? null : result.error;
 
-  // If the service worker is unavailable, the options page can write directly.
-  if (!result.ok) {
-    const local = await writeSettings(settingsStorage, patch);
-    if (local.error === null) {
-      next = local.settings;
-      error = null;
-    } else {
-      error = local.error;
+    // If the service worker is unavailable, the options page can write directly.
+    if (!result.ok) {
+      const local = await writeSettings(settingsStorage, patch);
+      if (local.error === null) {
+        next = local.settings;
+        error = null;
+      } else {
+        error = local.error;
+      }
     }
-  }
 
-  setBusy(false);
-
-  if (next !== null) {
-    syncControls(next);
-    setSaveMessage('已保存。', 'success');
-  } else {
+    if (next !== null) {
+      syncControls(next);
+      setSaveMessage('已保存。', 'success');
+    } else {
+      onFailure();
+      setSaveMessage(error ?? '无法保存设置，请重试。', 'error');
+    }
+  } catch (error) {
+    console.error('[markdown-reader] save settings failed', error);
     onFailure();
-    setSaveMessage(error ?? '无法保存设置，请重试。', 'error');
+    setSaveMessage('无法保存设置，请重试。', 'error');
+  } finally {
+    setBusy(false);
   }
+}
+
+function saveSafely(patch: SettingsPatch, onFailure: () => void): void {
+  guardAsync(persist(patch, onFailure), (error: unknown) => {
+    console.error('[markdown-reader] save settings rejected', error);
+    onFailure();
+    setSaveMessage('无法保存设置，请重试。', 'error');
+  });
 }
 
 async function openExtensionDetails(): Promise<void> {
@@ -124,21 +139,21 @@ function init(): void {
 
   mermaidToggle.addEventListener('change', () => {
     const next = mermaidToggle.checked;
-    void persist({ mermaidEnabled: next }, () => {
+    saveSafely({ mermaidEnabled: next }, () => {
       mermaidToggle.checked = !next;
     });
   });
 
   highlightToggle.addEventListener('change', () => {
     const next = highlightToggle.checked;
-    void persist({ highlightEnabled: next }, () => {
+    saveSafely({ highlightEnabled: next }, () => {
       highlightToggle.checked = !next;
     });
   });
 
   resetButton.addEventListener('click', () => {
     const previous = { ...current };
-    void persist(
+    saveSafely(
       { mermaidEnabled: true, highlightEnabled: true },
       () => {
         syncControls(previous);

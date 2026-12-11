@@ -38,9 +38,18 @@ describe('localized UI copy', () => {
     }
   });
 
+  it('describes the real drag-and-drop scope in the popup', () => {
+    const html = read('popup.html');
+    expect(html).not.toContain('任意浏览器标签页');
+    expect(html).toContain('阅读器页面');
+    expect(html).toContain('直接打开磁盘上的');
+  });
+
   it('does not expose third-party product names as UI prose', () => {
     expect(read('options.html')).not.toMatch(/\bChrome\b/);
+    expect(read('popup.html')).not.toMatch(/\bChrome\b/);
     expect(read('options.html')).not.toContain('Mermaid 图表');
+    expect(read('popup.html')).not.toContain('Mermaid 图表');
     expect(read('src/renderer/mermaid.ts')).not.toContain('Mermaid 图表');
   });
 

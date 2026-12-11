@@ -7,6 +7,7 @@ import { formatBytes, validateMarkdownFile } from '../shared/file';
 import { sendExtensionMessage } from '../shared/messages';
 import { readSettings } from '../shared/settings';
 import { lookupElement, showBootError } from '../shared/dom';
+import { guardAsync } from '../shared/async';
 import { settingsStorage } from '../shared/storage-area';
 import type { StatusPayload } from '../shared/types';
 import { renderMarkdown } from '../renderer/markdown';
@@ -309,15 +310,15 @@ function removeDocument(id: number): void {
 }
 
 async function handleFile(file: File): Promise<void> {
-  const validation = validateMarkdownFile(file, MAX_FILE_BYTES);
-  if (!validation.ok) {
-    setStatus(validation.message, 'error');
-    return;
-  }
-
-  setBusy(true);
-  setStatus('正在读取文件…', 'info');
   try {
+    const validation = validateMarkdownFile(file, MAX_FILE_BYTES);
+    if (!validation.ok) {
+      setStatus(validation.message, 'error');
+      return;
+    }
+
+    setBusy(true);
+    setStatus('正在读取文件…', 'info');
     const text = await file.text();
     if (text.trim() === '') {
       setStatus(`“${file.name}”只有空白内容，请重试。`, 'error');
@@ -373,7 +374,10 @@ function wireFilePicker(): void {
     const file = fileInput.files?.[0];
     fileInput.value = '';
     if (file !== undefined) {
-      void handleFile(file);
+      guardAsync(handleFile(file), (error: unknown) => {
+        console.error('[markdown-reader] open file failed', error);
+        setStatus('无法打开文件，请重试。', 'error');
+      });
     }
   });
 }
@@ -407,7 +411,10 @@ function wireWindowDrop(): void {
     }
     const file = files[0];
     if (file !== undefined) {
-      void handleFile(file);
+      guardAsync(handleFile(file), (error: unknown) => {
+        console.error('[markdown-reader] open file failed', error);
+        setStatus('无法打开文件，请重试。', 'error');
+      });
     }
   });
 }

@@ -4,6 +4,7 @@ import { isFileSchemeAccessAllowed } from '../shared/file-access';
 import { sendExtensionMessage } from '../shared/messages';
 import { readSettings } from '../shared/settings';
 import { lookupElement, showBootError } from '../shared/dom';
+import { guardAsync } from '../shared/async';
 import { settingsStorage } from '../shared/storage-area';
 import type { StatusPayload } from '../shared/types';
 
@@ -49,12 +50,12 @@ async function openExtensionDetails(): Promise<void> {
 }
 
 async function openViewer(): Promise<void> {
-  const result = await sendExtensionMessage({ type: 'OPEN_VIEWER' });
-  if (result.ok && result.data.tabId !== null) {
-    window.close();
-    return;
-  }
   try {
+    const result = await sendExtensionMessage({ type: 'OPEN_VIEWER' });
+    if (result.ok && result.data.tabId !== null) {
+      window.close();
+      return;
+    }
     await chrome.tabs.create({ url: chrome.runtime.getURL('viewer.html') });
     window.close();
   } catch (error) {
@@ -65,7 +66,10 @@ async function openViewer(): Promise<void> {
 
 async function init(): Promise<void> {
   byId<HTMLButtonElement>('open-viewer').addEventListener('click', () => {
-    void openViewer();
+    guardAsync(openViewer(), (error: unknown) => {
+      console.error('[markdown-reader] open viewer failed', error);
+      setMessage('无法打开阅读器，请重试。', 'error');
+    });
   });
   byId<HTMLButtonElement>('open-options').addEventListener('click', () => {
     void chrome.runtime.openOptionsPage().catch((error: unknown) => {
