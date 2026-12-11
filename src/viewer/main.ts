@@ -117,7 +117,7 @@ function updateActiveOutline(): void {
     return;
   }
 
-  const threshold = 110;
+  const threshold = 160;
   let current = outlineEntries[0]?.id ?? null;
   for (const entry of outlineEntries) {
     const heading = document.getElementById(entry.id);
@@ -156,8 +156,21 @@ function renderOutline(entries: OutlineEntry[]): void {
       event.preventDefault();
       const heading = document.getElementById(entry.id);
       if (heading !== null) {
+        const startY = window.scrollY;
         heading.scrollIntoView({ behavior: 'smooth', block: 'start' });
         setActiveOutline(entry.id);
+        // Headless Chromium (and some reduced-motion environments) may not
+        // animate smooth scrolling. Fall back to an instant jump so the
+        // outline always navigates.
+        window.setTimeout(() => {
+          if (Math.abs(window.scrollY - startY) < 2) {
+            const root = document.documentElement;
+            const previousBehavior = root.style.scrollBehavior;
+            root.style.scrollBehavior = 'auto';
+            heading.scrollIntoView({ block: 'start' });
+            root.style.scrollBehavior = previousBehavior;
+          }
+        }, 350);
       }
     });
     outlineNav.append(link);
