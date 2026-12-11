@@ -195,7 +195,7 @@ npm run dev
 | 空文件 / 仅空白 | 显示 `is empty`，不渲染 |
 | 超过 5MB | 显示精确字节数与上限；content 脚本保留原始文本，不尝试渲染 |
 | 文件读取失败 | `try/catch` 后显示错误状态，不产生未捕获异常 |
-| 网络失败 | 扩展不请求网络；唯一懒加载是扩展包内的 `mermaid.js`，失败时显示 “Mermaid renderer failed to load” 并保留源码 |
+| 网络失败 | 扩展不请求网络；唯一懒加载是扩展包内的 `mermaid.js`，失败时显示 “Could not load the diagram renderer: …” 并保留源码 |
 | 权限关闭/撤销 | popup/options 显示 off + 启用入口；viewer 显示提示但仍支持拖放/选择；file:// 页面不自动渲染 |
 | 存储读失败 | 使用默认设置并显示错误提示 |
 | 存储写失败 | 保留原值/回滚 UI，显示错误 |

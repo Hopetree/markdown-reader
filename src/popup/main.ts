@@ -71,7 +71,14 @@ async function init(): Promise<void> {
     void openViewer();
   });
   byId<HTMLButtonElement>('open-options').addEventListener('click', () => {
-    void chrome.runtime.openOptionsPage();
+    void chrome.runtime.openOptionsPage().catch((error: unknown) => {
+      setMessage(
+        `Could not open settings: ${
+          error instanceof Error ? error.message : 'unknown error'
+        }`,
+        'error',
+      );
+    });
   });
   enableFileAccess.addEventListener('click', () => {
     void openExtensionDetails();

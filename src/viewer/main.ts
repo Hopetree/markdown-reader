@@ -197,7 +197,14 @@ async function init(): Promise<void> {
   wireDropzone();
   byId<HTMLButtonElement>('open-file').addEventListener('click', () => fileInput.click());
   byId<HTMLButtonElement>('open-options').addEventListener('click', () => {
-    void chrome.runtime.openOptionsPage();
+    void chrome.runtime.openOptionsPage().catch((error: unknown) => {
+      setStatus(
+        `Could not open settings: ${
+          error instanceof Error ? error.message : 'unknown error'
+        }`,
+        'error',
+      );
+    });
   });
   byId<HTMLButtonElement>('close-document').addEventListener('click', closeDocument);
   openExtensionSettings.addEventListener('click', () => {

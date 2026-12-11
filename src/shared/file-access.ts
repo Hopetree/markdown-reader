@@ -1,7 +1,7 @@
 /**
  * Chrome gates `file://` access behind a per-extension user toggle.
- * The Promise overload exists in modern Chrome; the callback form is kept as a
- * fallback for older builds. Any failure is treated as "not allowed".
+ * The callback form works on every supported Chrome version; any failure is
+ * treated as "not allowed".
  */
 export async function isFileSchemeAccessAllowed(): Promise<boolean> {
   try {
@@ -9,7 +9,13 @@ export async function isFileSchemeAccessAllowed(): Promise<boolean> {
     if (typeof api?.isAllowedFileSchemeAccess !== 'function') {
       return false;
     }
-    return await api.isAllowedFileSchemeAccess();
+    return await new Promise<boolean>((resolve) => {
+      try {
+        api.isAllowedFileSchemeAccess((allowed) => resolve(allowed === true));
+      } catch {
+        resolve(false);
+      }
+    });
   } catch {
     return false;
   }
