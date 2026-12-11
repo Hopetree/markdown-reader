@@ -63,13 +63,18 @@ const handleMessage = createMessageHandler({
  * every listener is stateless and rebuilds what it needs from chrome.storage.
  */
 chrome.runtime.onMessage.addListener((message: unknown, _sender, sendResponse) => {
-  void handleMessage(message).then(sendResponse, (error: unknown) => {
-    console.error('[markdown-reader] message dispatch failed', error);
-    sendResponse({
-      ok: false,
-      error: '后台操作失败，请重试。',
+  void handleMessage(message)
+    .then(sendResponse, (error: unknown) => {
+      console.error('[markdown-reader] message dispatch failed', error);
+      sendResponse({
+        ok: false,
+        error: '后台操作失败，请重试。',
+      });
+    })
+    .catch((error: unknown) => {
+      // sendResponse can throw when the message channel already closed.
+      console.error('[markdown-reader] message response failed', error);
     });
-  });
   // Keep the channel open for the async response.
   return true;
 });

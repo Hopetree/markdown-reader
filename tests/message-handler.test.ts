@@ -96,13 +96,13 @@ describe('createMessageHandler', () => {
     const deps = makeDeps();
     deps.setSettings.mockResolvedValueOnce({
       settings: DEFAULT_SETTINGS,
-      error: '无法保存设置。',
+      error: '无法保存设置，请重试。',
     });
     const handler = createMessageHandler(deps);
 
     await expect(handler({ type: 'SET_SETTINGS', patch: { highlightEnabled: false } })).resolves.toEqual({
       ok: false,
-      error: '无法保存设置。',
+      error: '无法保存设置，请重试。',
     });
   });
 

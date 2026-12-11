@@ -32,7 +32,7 @@ npm run build
 | 拖入 Markdown 文件触发预览 | `manifest.json` 的 `content_scripts`（`file:///*`）；`src/content/index.ts`；`src/shared/url.ts` | 真实 Chromium 打开 `file:///.../scratch/sample.md`：`data-md-reader-processed=true`、`#md-reader-root` 存在、标题变为 `sample.md — Markdown Reader` |
 | 阅读器页面拖放/选择文件 | `viewer.html`；`src/viewer/main.ts` | Playwright 驱动真实文件选择框与合成 `drop` 事件：均渲染出 `Dropped` / `Markdown Reader Test` 标题 |
 | 预览态不再显示拖放框 | `viewer.html`；`src/viewer/main.ts`；`src/viewer/viewer.css` | 打开文档后 `#dropzone` 的 `hidden` 为 true、`#document-panel` 可见；只有关闭全部文档回到空状态时拖放框才重新出现 |
-| 两栏布局：左侧顶部品牌/版本/操作 + 文档菜单 + 提纲 / 右侧正文 | `viewer.html`；`src/viewer/viewer.css`；`src/viewer/main.ts` | 真实 Chromium 1280×900：无顶栏；左栏 280px（24–304），正文 932px（324–1256），互不重叠；左栏顶部显示 `Markdown Reader v0.1.0`，`打开文档`/`设置` 均可见；≤900px 侧栏折到正文上方，内容占满宽度 |
+| 两栏布局：左侧顶部品牌/版本/操作 + 文档菜单 + 提纲 / 右侧正文 | `viewer.html`；`src/viewer/viewer.css`；`src/viewer/main.ts` | 真实 Chromium 1280×900：无顶栏；左栏 280px（24–304），正文 932px（324–1256），互不重叠；左栏顶部显示 `Markdown Reader v0.1.0`，`打开`/`设置` 均可见；≤900px 侧栏折到正文上方，内容占满宽度 |
 | 已打开文档列表、切换与关闭 | `src/viewer/main.ts`；`src/viewer/viewer.css` | 连续打开 `sample.md`、`layout-b.md`：左侧计数 2、当前项高亮；点击列表切换正文与提纲；关闭当前项自动切到下一项；关闭最后一项回到空状态 |
 | 标题提纲与跳转 | `src/viewer/outline.ts`；`src/viewer/main.ts`；`tests/outline.test.ts` | `sample.md` 提纲为 6 项（Markdown Reader Test / Lists / Table / Code / Flowchart / Quote）；点击 Code 后页面滚动且该项高亮；单测覆盖重复标题去重、空标题、Unicode |
 | CommonMark/GFM 基础语法 | `src/renderer/markdown.ts`（marked 18） | `sample.md` 实际渲染出标题、粗斜体、行内代码、链接、嵌套列表、任务列表、表格、引用、代码块；截图见上 |

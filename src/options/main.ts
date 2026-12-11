@@ -134,7 +134,10 @@ async function openExtensionDetails(): Promise<void> {
 
 function init(): void {
   byId<HTMLButtonElement>('open-extension-settings').addEventListener('click', () => {
-    void openExtensionDetails();
+    guardAsync(openExtensionDetails(), (error: unknown) => {
+      console.error('[markdown-reader] open extension details failed', error);
+      setSaveMessage('无法打开扩展详情页，请重试，或手动打开扩展管理页并启用文件网址访问。', 'error');
+    });
   });
 
   mermaidToggle.addEventListener('change', () => {

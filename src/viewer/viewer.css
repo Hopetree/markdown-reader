@@ -62,11 +62,6 @@ body {
   border-color: var(--border);
 }
 
-.button--block {
-  width: 100%;
-  margin: 12px 0 4px;
-}
-
 .button:focus-visible,
 .link-button:focus-visible,
 .dropzone:focus-visible,
@@ -141,9 +136,11 @@ body {
   gap: 8px;
 }
 
-.sidebar-actions .button--block {
+.sidebar-actions .button--compact {
   flex: 1;
+  padding: 6px 10px;
   margin: 0;
+  font-size: 12px;
 }
 
 .button--quiet {
