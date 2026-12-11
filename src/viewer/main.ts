@@ -42,6 +42,9 @@ const accessBadge = byId<HTMLElement>('access-badge');
 const versionLabel = byId<HTMLElement>('version');
 const openExtensionSettings = byId<HTMLButtonElement>('open-extension-settings');
 
+// Show the manifest version immediately, even if the status request fails.
+versionLabel.textContent = `v${chrome.runtime.getManifest().version}`;
+
 const documents: OpenDocument[] = [];
 let activeDocumentId: number | null = null;
 let nextDocumentId = 1;
@@ -450,6 +453,9 @@ async function init(): Promise<void> {
   openExtensionSettings.addEventListener('click', () => {
     void openExtensionDetails();
   });
+
+  // Show the version even if the background status request fails.
+  versionLabel.textContent = `v${chrome.runtime.getManifest().version}`;
 
   try {
     const status = await loadStatus();

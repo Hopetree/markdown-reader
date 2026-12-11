@@ -114,5 +114,7 @@ describe('viewer chrome', () => {
     expect(html).toContain('id="open-options"');
     expect(html).not.toContain('id="new-document"');
     expect(read('src/viewer/main.ts')).toContain('versionLabel.textContent = `v${status.version}`');
+    expect(read('src/viewer/main.ts')).toContain('versionLabel.textContent = `v${chrome.runtime.getManifest().version}`');
+    expect(read('src/viewer/main.ts')).toContain('versionLabel.textContent = `v${chrome.runtime.getManifest().version}`');
   });
 });
