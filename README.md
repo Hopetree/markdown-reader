@@ -298,14 +298,14 @@ npm run zip
 - Chromium 161.0.8214.0（Chromium snapshot，Linux x64）
 - 启动参数：`--headless=new --no-sandbox --disable-gpu --no-first-run --disable-default-apps --user-data-dir=var/profile-final3 --load-extension=dist --disable-extensions-except=dist --allow-file-access-from-files --remote-debugging-port=9231`
 - 扩展 ID：`hcmeajonifhhomomnhcplcmhdkkojiek`
-- Playwright 1.66（`/root/dsh-vscode/node_modules/playwright`）通过 CDP 连接
+- Playwright 1.66（`node_modules/playwright`（本机 Playwright 安装目录））通过 CDP 连接
 
 ### 已实际执行
 
 | 步骤 | 结果 |
 | --- | --- |
 | `npm ci` / `npm run typecheck` / `npm test` / `npm run build` | 通过；测试 91 个全绿；`dist OK: 20 files, 6.01 MB` |
-| 加载未打包扩展 | `chrome://extensions` 显示 `Unpacked extension Markdown Reader 0.1.0`，大小 6.0 MB，Loaded from `/root/ext-markdown-read/dist`；未看到扩展自身的加载错误卡片 |
+| 加载未打包扩展 | `chrome://extensions` 显示 `Unpacked extension Markdown Reader 0.1.0`，大小 6.0 MB，Loaded from `<项目目录>/dist`；未看到扩展自身的加载错误卡片 |
 | 打开 `file://.../sample.md` | 自动渲染；标题、列表、任务列表、表格、代码高亮、Mermaid 流程图、引用均出现；无 console/page error |
 | 阅读器文件选择 + 合成拖放 | 均渲染成功 |
 | 两栏布局 + 文档列表 + 提纲 | 真实 Chromium 1280×900：左栏 280px、正文 932px，互不重叠；打开 `sample.md` 后拖放框隐藏，提纲 6 项，点击 Code 滚动并高亮；打开 `layout-b.md` 后列表 2 项，可切换/关闭；关闭最后一项回到空状态 |
