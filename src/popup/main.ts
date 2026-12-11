@@ -49,7 +49,7 @@ async function openExtensionDetails(): Promise<void> {
 
 async function openViewer(): Promise<void> {
   const result = await sendExtensionMessage({ type: 'OPEN_VIEWER' });
-  if (result.ok) {
+  if (result.ok && result.data.tabId !== null) {
     window.close();
     return;
   }
@@ -59,7 +59,7 @@ async function openViewer(): Promise<void> {
   } catch (error) {
     setMessage(
       `Could not open the reader: ${
-        error instanceof Error ? error.message : result.error
+        error instanceof Error ? error.message : result.ok ? 'the tab was not created' : result.error
       }`,
       'error',
     );
