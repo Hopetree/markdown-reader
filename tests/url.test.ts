@@ -20,27 +20,29 @@ describe('getPathExtension', () => {
 });
 
 describe('isMarkdownPath', () => {
-  it('accepts the supported Markdown extensions', () => {
-    for (const name of ['a.md', 'a.markdown', 'a.mdown', 'a.mkd', 'A.MD']) {
+  it('accepts only .md, case-insensitively', () => {
+    for (const name of ['a.md', 'A.MD', 'notes.Md']) {
       expect(isMarkdownPath(`/tmp/${name}`)).toBe(true);
     }
   });
 
-  it('rejects other files', () => {
-    expect(isMarkdownPath('/tmp/a.txt')).toBe(false);
-    expect(isMarkdownPath('/tmp/a.md.txt')).toBe(false);
+  it('rejects other Markdown-like extensions and non-Markdown files', () => {
+    for (const name of ['a.markdown', 'a.mdown', 'a.mkd', 'a.txt', 'a.md.txt']) {
+      expect(isMarkdownPath(`/tmp/${name}`)).toBe(false);
+    }
   });
 });
 
 describe('isMarkdownFileUrl', () => {
   it('accepts file URLs ending in a Markdown extension', () => {
     expect(isMarkdownFileUrl('file:///Users/me/notes/README.md')).toBe(true);
-    expect(isMarkdownFileUrl('file:///tmp/notes.markdown?x=1#top')).toBe(true);
+    expect(isMarkdownFileUrl('file:///tmp/notes.md?x=1#top')).toBe(true);
   });
 
   it('rejects http(s), non-Markdown and malformed URLs', () => {
     expect(isMarkdownFileUrl('https://example.com/README.md')).toBe(false);
     expect(isMarkdownFileUrl('file:///tmp/notes.txt')).toBe(false);
+    expect(isMarkdownFileUrl('file:///tmp/notes.markdown')).toBe(false);
     expect(isMarkdownFileUrl('not a url')).toBe(false);
   });
 });

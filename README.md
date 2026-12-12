@@ -5,7 +5,7 @@
 - 版本：`0.1.0`（`manifest.json` 是唯一版本来源）
 - 技术基线：Manifest V3、Vite 7、TypeScript 5.9（strict）、ESM
 - 实际装载验证：Chromium 161.0.8214.0（Linux，`--load-extension`），扩展 ID `hcmeajonifhhomomnhcplcmhdkkojiek`
-- GitHub Actions：**仅做了本地静态校验，未在 GitHub 上执行过**（本工作区没有远端、没有推送权限）。推送后第一件事见“CI/CD”一节。
+- GitHub Actions：已在 `main` push 与 `v0.1.0` tag 上实际运行并通过；Release 附件为 `markdown-reader-0.1.0.zip`。
 
 ![Markdown 文件两栏预览](docs/screenshots/viewer.png)
 
@@ -23,7 +23,7 @@ npm run build
 
 1. 在扩展详情页打开 **“允许访问文件网址 / Allow access to file URLs”**。这是 Chrome 对 `file://` 的独立开关，不是扩展能自己申请的权限。
 2. 把 `.md` 文件拖进阅读器页面，或直接打开磁盘上的 `.md` 文件；页面会被替换为阅读视图。
-3. 也可以点击工具栏图标 → **打开阅读器**，在阅读器页面拖放文件或点击 **打开文档** 选择文件。打开后左侧会列出本标签页已打开的文档和标题提纲，右侧只显示正文；文件网址权限关闭时，阅读器仍可用这种方式工作。
+3. 也可以点击工具栏图标 → **打开阅读器**，在阅读器页面拖放文件或点击 **打开** 选择文件。打开后左侧会列出本标签页已打开的文档和标题提纲，右侧只显示正文；文件网址权限关闭时，阅读器仍可用这种方式工作。
 
 ## 功能验收矩阵
 
@@ -48,14 +48,15 @@ npm run build
 | Service worker 被回收后恢复 | `src/background/service-worker.ts`；`src/shared/message-handler.ts` | 通过 CDP `Target.closeTarget` 关闭 SW，再由 popup 发 `GET_STATUS` 自动拉起；返回 `v0.1.0` / `文件网址访问：已开启` |
 | 首次安装 | `src/background/service-worker.ts` 的 `onInstalled` | 首次加载扩展时自动打开 `viewer.html?welcome=1`，显示欢迎说明 |
 | 扩展更新 | 同 `onInstalled`（仅 `reason === 'install'` 才开欢迎页）；`settings.ts` 的 schema 版本 | 更新时不会覆盖已有设置；未实际执行“版本升级”场景，见“未执行/待确认” |
-| 空文件/非 Markdown/超大文件 | `src/shared/file.ts`；`src/viewer/main.ts`；`src/content/index.ts` | 空文件：`“empty.md”是空文件。`；非 md：列出支持的扩展名；>5MB：显示精确字节数与上限；内容脚本对超大文件保留原始文本 |
-| 多文件拖放 | `src/viewer/main.ts` | 合成两个文件 drop：`一次只能拖入一个 Markdown 文件。` |
+| 空文件/非 Markdown/超大文件 | `src/shared/file.ts`；`src/viewer/main.ts`；`src/content/index.ts` | 空文件：`“empty.md”是空文件。`；非 `.md`：提示仅支持 `.md`；>5MB：显示精确字节数与上限；内容脚本对超大文件保留原始文本 |
+| 仅识别 `.md` | `src/shared/constants.ts`；`src/shared/url.ts`；`src/content/index.ts`；`src/viewer/main.ts` | 单测覆盖 `.md`/`.MD` 接受、`.markdown`/`.mdown`/`.mkd`/`.txt` 拒绝；真实 Chromium 打开 `bad.markdown`：无 `#md-reader-root`、无 `data-md-reader-processed`，保持原文 |
+| 多文件拖放/选择 | `src/shared/file.ts`（`planMarkdownFiles`）；`src/viewer/main.ts`；`viewer.html` | 真实 Chromium 一次选择 `one.md`、`two.md`、`old.markdown`、`note.txt`：列表出现 2 项、当前为 `one.md`，状态提示已打开 2 个、另有 2 个未打开；合成 drop 两个 `.md`：计数从 2 变 4，当前为 `drop-a.md` |
 | 图表/文档渲染异常 | `src/viewer/main.ts`；`src/shared/async.ts` | 真实 Chromium 注入 `querySelector`/`replaceChildren` 抛错：分别显示 `图表渲染失败，请刷新页面后重试。`、`无法显示该文档，请刷新页面后重试。`；关闭当前文档时强制 `replaceChildren` 抛错同样显示后者，`pageErrors` 为空 |
 | 存储失败/消息失败 | `src/shared/settings.ts`；`src/shared/messages.ts` | 单元测试覆盖 `get`/`set` reject、非法消息、超时；调用方均有 `try/catch` 或 `{ok:false}` 返回 |
-| 核心纯逻辑单测 | `tests/*.test.ts` | `npm test`：12 个文件、**91 tests passed** |
+| 核心纯逻辑单测 | `tests/*.test.ts` | `npm test`：12 个文件、**93 tests passed** |
 | 一条命令构建 | `scripts/build.mjs`；三个 Vite 配置 | `npm run build` 成功，`check-dist` 输出 `dist OK: 20 files, 6.01 MB` |
 | 打包 | `scripts/zip.mjs` | `npm run zip` 生成 `artifacts/markdown-reader-0.1.0.zip`（约 1.54 MB，20 个文件） |
-| CI 流水线 | `.github/workflows/ci.yml` | 本地静态测试校验了触发条件、npm scripts、action SHA、Node 版本、版本不硬编码；**未在 GitHub 实际运行** |
+| CI 流水线 | `.github/workflows/ci.yml` | 本地静态测试校验触发条件、npm scripts、action SHA、Node 版本、版本不硬编码；`main` push run 48782241973 与 `v0.1.0` tag run 48783392683 均成功，后者产出 Release |
 
 ## 目录结构
 
@@ -138,6 +139,8 @@ npm run dev
 
 没有申请 `tabs`、`scripting`、`activeTab`、`<all_urls>` 或任何远程主机权限。`chrome.tabs.create` 不需要 `tabs` 权限；`chrome.runtime.openOptionsPage` 也不需要额外权限。
 
+Chrome 的 match pattern 不能只按 `.md` 后缀收窄 host 权限，所以 `file:///*` 仍是较宽的匹配；content script 入口先用 `isMarkdownFileUrl()` 过滤，非 `.md` 文件立即返回，不改 DOM、不注入样式。
+
 ## 依赖与选型
 
 版本均为精确版本（`package.json` + `package-lock.json` 锁定）。许可证来自各包 `package.json` / LICENSE 文件；未引入 GPL/AGPL/SSPL 或许可证不明的包。
@@ -213,7 +216,7 @@ npm run dev
 | 首次安装 | 写入默认设置（仅当键不存在），打开欢迎阅读器页 |
 | 扩展更新 | 不覆盖已有设置；`onInstalled` 只在 install 时开欢迎页 |
 | Mermaid 语法错误 | 单图错误状态 + 原始代码保留；其他图继续渲染 |
-| 多文件拖放 | 明确提示一次只放一个文件 |
+| 多文件拖放/选择 | 一次可打开多个 `.md`；无效文件逐个报告并跳过，合法文件继续打开 |
 
 ## 安全与合规
 
@@ -276,26 +279,30 @@ npm run zip
   - `actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333`（v8.0.2）
 - 除 GitHub 官方 action 外没有第三方 action。
 
-### 未验证声明
+### 已验证声明
 
-**本工作区没有远端、没有推送权限，GitHub Actions 从未在 GitHub 上执行过。** 本地做过的校验：
+**GitHub Actions 已在 GitHub 上实际运行。** 已确认：
+
+- `main` push run `48782241973`：`completed / success`。
+- `v0.1.0` tag run `48783392683`：`build` 与 `release` 两个 job 均 success；Release 为 https://github.com/Hopetree/markdown-reader/releases/tag/v0.1.0，附件 `markdown-reader-0.1.0.zip`（1,612,759 字节）。
+
+本地仍保留的静态校验：
 
 - `tests/manifest.test.ts` 的 “CI workflow static checks”：检查 workflow 使用仓库 npm script、所有 `uses:` 固定 40 位 SHA、包含 `pull_request` / `v*` tag / 读写权限 / `if: startsWith(...)`、Node 版本固定、未硬编码扩展版本。
 - `npm run typecheck`、`npm test`、`npm run build`、`npm run zip` 本地均通过。
 - YAML 语法未用 GitHub 官方 linter 跑过；静态测试只做文本级断言。
 
-推送后第一件事：
+本次 `.md`/多文件改动推送后第一件事：
 
-1. 看 `build` job 是否在 `npm ci` 阶段因 Node 22.20.0 或依赖 postinstall 失败；再看 `typecheck/test/build/zip` 四步。
-2. 看 artifact `markdown-reader-dist` 与 `markdown-reader-zip` 是否都能下载，zip 内是否以 `manifest.json` 为根。
-3. 打一个与 manifest 一致的 tag（例如 `v0.1.0`），确认 `release` job 的 `version:check` 通过、Release 附件名带版本；再故意打一个不一致的 tag 验证 job 会失败。
-4. 确认 action SHA 在该仓库可见（v7/v8 是未来版本；若 GitHub 上不存在，需要改成当前可用的官方版本并重新固定 SHA）。
+1. 看新的 `main` push run 的 `typecheck/test/build/zip` 四步是否通过，artifact `markdown-reader-dist` 与 `markdown-reader-zip` 是否都能下载，zip 内是否以 `manifest.json` 为根。
+2. 如要再发版，打与 manifest 一致的 tag，确认 `release` job 的 `version:check` 与附件名；版本不一致 tag 的失败分支目前只有本地 `version:check` 证据。
 
 ## 实际验证记录
 
 ### 环境
 
-- Chromium 161.0.8214.0（Chromium snapshot，Linux x64）
+- Chromium 161.0.8214.0（Chromium snapshot，Linux x64；早期完整验收）
+- Google Chrome for Testing 153.0.8010.12（本轮 `.md`/多文件复验）
 - 启动参数：`--headless=new --no-sandbox --disable-gpu --no-first-run --disable-default-apps --user-data-dir=var/profile-final3 --load-extension=dist --disable-extensions-except=dist --allow-file-access-from-files --remote-debugging-port=9231`
 - 扩展 ID：`hcmeajonifhhomomnhcplcmhdkkojiek`
 - Playwright 1.66（`node_modules/playwright`（本机 Playwright 安装目录））通过 CDP 连接
@@ -304,7 +311,7 @@ npm run zip
 
 | 步骤 | 结果 |
 | --- | --- |
-| `npm ci` / `npm run typecheck` / `npm test` / `npm run build` | 通过；测试 91 个全绿；`dist OK: 20 files, 6.01 MB` |
+| `npm ci` / `npm run typecheck` / `npm test` / `npm run build` | 通过；测试 93 个全绿；`dist OK: 20 files, 6.01 MB` |
 | 加载未打包扩展 | `chrome://extensions` 显示 `Unpacked extension Markdown Reader 0.1.0`，大小 6.0 MB，Loaded from `<项目目录>/dist`；未看到扩展自身的加载错误卡片 |
 | 打开 `file://.../sample.md` | 自动渲染；标题、列表、任务列表、表格、代码高亮、Mermaid 流程图、引用均出现；无 console/page error |
 | 阅读器文件选择 + 合成拖放 | 均渲染成功 |
@@ -314,9 +321,10 @@ npm run zip
 | Options | 两个开关可保存；storage 值正确；重置默认值可用 |
 | 权限撤销 | popup 显示 `文件网址访问：已关闭`；file:// 页面保持原文；viewer 显示提示但仍可拖放渲染 |
 | SW 回收 | CDP 关闭后由 popup 消息自动拉起 |
-| 错误路径 | 坏 Mermaid、危险 HTML、超大文件、空文件、非 md、多文件均有确定提示；坏 Mermaid 显示 `图表错误：无法解析该图表，原始代码已保留。`，原始解析详情只写入控制台 |
+| 错误路径 | 坏 Mermaid、危险 HTML、超大文件、空文件、非 `.md` 均有确定提示；多文件中无效项跳过、有效项继续打开；坏 Mermaid 显示 `图表错误：无法解析该图表，原始代码已保留。`，原始解析详情只写入控制台 |
+| 多文件打开 | 一次选择 2 个 `.md` + 2 个无效文件：列表 2 项、当前 `one.md`、状态提示 2 个未打开；合成 drop 2 个 `.md`：计数 4、当前 `drop-a.md` |
 | `npm run dev` | 三个 watcher 启动并完成一次构建；`timeout` 结束后无残留进程 |
-| 新两栏 UI 截图 | `docs/screenshots/viewer.png`（sample.md 两栏阅读态）、`docs/screenshots/viewer-empty.png`（空状态）、`docs/screenshots/content.png`（file:// 内容视图）、`docs/screenshots/popup.png`、`docs/screenshots/options.png` |
+| 新两栏 UI 截图 | `docs/screenshots/viewer.png`（两份 `.md` 的多文件阅读态）、`docs/screenshots/viewer-empty.png`（空状态，含“仅支持 .md”提示）、`docs/screenshots/content.png`（file:// 内容视图）、`docs/screenshots/popup.png`、`docs/screenshots/options.png` |
 
 ### 未实际执行 / 待确认
 
@@ -324,7 +332,7 @@ npm run zip
 | --- | --- | --- |
 | 在普通桌面 Chrome 的“加载已解压”对话框中人工点击加载 | 本环境只有无头 Chromium，通过命令行 `--load-extension` 装载；没有人工 GUI 点击 | 在一台普通 Chrome/Edge 上按“快速开始”步骤装载，确认扩展页无警告、file:// 开关可用 |
 | 扩展更新（版本升级）场景 | 尝试把副本 manifest 改为 0.1.1 并调用 `chrome.developerPrivate.reload`；该无头测试配置把扩展标记为 corrupted/disabled（与 `runtime.reload()` 同类的环境问题），未能完成 | 在普通 Chrome 中先装 0.1.0、改设置，再用 0.1.1 覆盖同一目录并点“重新加载”，确认设置保留、欢迎页不再弹出 |
-| GitHub Actions 实际运行 | 无远端、无推送权限 | 见“CI/CD → 未验证声明”的 4 条 |
+| 故意推送版本不一致的 tag | 未执行；避免污染远端 tag | 本地 `npm run version:check -- v9.9.9` 已覆盖失败分支，可在临时 tag 上再验证 `release` job 失败 |
 | macOS 本地运行 | 本机是 Linux；脚本只用 Node API，但未在 macOS 实跑 | 在 macOS 上跑 `npm ci && npm run typecheck && npm test && npm run build && npm run zip` |
 | Mermaid 的 ELK 图（architecture-beta / flowchart-elk） | 主动排除 EPL/GPL 的 elkjs；预期报错 | 若产品必须支持，需要先确认许可证取舍，再引入 ELK 或换布局 |
 | 无头环境 `chrome://extensions` 的 “Your parent has disabled extension permissions” 提示 | 这是测试 Chromium 环境/命令行策略产生的管理提示，不是 manifest 错误；未在普通桌面 Chrome 复核 | 普通 Chrome 装载后确认该提示不存在 |
@@ -337,7 +345,7 @@ npm run zip
 2. **需要用户开启 Chrome 的“允许访问文件网址”**。这是 Chrome 的安全模型，扩展无法代开；关闭时阅读器仍可通过文件选择/拖放工作。
 3. **Markdown 方言**：CommonMark + GFM（marked 默认），原始 HTML 经 DOMPurify 消毒后保留安全子集。
 4. **文件大小上限 5MB**：功能描述未给上限；5MB 是防止单页渲染卡死的保守值，错误信息给出精确字节数。
-5. **支持扩展名**：`.md`、`.markdown`、`.mdown`、`.mkd`，大小写不敏感。
+5. **只识别 `.md`**：扩展名大小写不敏感；`.markdown`、`.mdown`、`.mkd` 不再打开。功能描述未要求其他方言扩展名，因此收窄到 `.md`。
 6. **Mermaid 布局固定 dagre**；ELK 依赖的图不支持（许可证原因）。
 7. **不持久化文档内容/历史**；只保存两个渲染开关。左侧“已打开文档”列表是当前标签页的内存状态，刷新或关闭标签页即清空；没有把文件内容写进 storage，避免引入额外的隐私/配额/迁移问题。
 8. **UI 为简体中文，品牌名 Markdown Reader 保留英文**；没有 i18n 框架/语言切换、主题系统、账号、遥测（按边界要求不做）。
@@ -363,7 +371,7 @@ npm run zip
 - **浏览器差异**：只在 Chromium 161 测试；Chrome/Edge 的较旧版本（最低声明 116）未逐一测试；Firefox/Safari 未支持。
 - **文件网址权限是 Chrome 级开关**：扩展只能检测和引导，不能强制开启；企业策略可能直接禁用。
 - **没有商店签名/公证**：`dist/` 与 zip 是未签名构建，适合本地加载/内部使用。
-- **GitHub Actions 未跑**：见上。
+- **GitHub Actions 已实际运行**：`main` push 与 `v0.1.0` tag 均通过；本次 `.md`/多文件改动后的新 run 见 CI 页面。
 
 ## 许可证
 

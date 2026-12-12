@@ -51,13 +51,13 @@
           class="dropzone"
           role="button"
           tabindex="0"
-          aria-label="打开 Markdown 文件"
+          aria-label="打开 Markdown 文件（.md）"
         >
-          <h1>把 Markdown 文件拖到这里</h1>
+          <h1>把 .md 文件拖到这里</h1>
           <p class="dropzone-hint">
             或<span class="dropzone-link">从电脑中选择文件</span>。
           </p>
-          <p class="dropzone-meta">支持 .md、.markdown、.mdown 和 .mkd，最大 5 MB。</p>
+          <p class="dropzone-meta">仅支持 .md，可一次选择多个文件，单个最大 5 MB。</p>
         </section>
 
         <section id="document-panel" class="document-panel" hidden>
@@ -71,7 +71,8 @@
     <input
       id="file-input"
       type="file"
-      accept=".md,.markdown,.mdown,.mkd,text/markdown,text/plain"
+      accept=".md,text/markdown"
+      multiple
       hidden
     />
 

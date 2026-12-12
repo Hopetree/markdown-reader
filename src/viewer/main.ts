@@ -3,7 +3,7 @@ import 'highlight.js/styles/github.css';
 import './viewer.css';
 import { APP_NAME, MAX_FILE_BYTES } from '../shared/constants';
 import { isFileSchemeAccessAllowed } from '../shared/file-access';
-import { formatBytes, validateMarkdownFile } from '../shared/file';
+import { formatBytes, planMarkdownFiles } from '../shared/file';
 import { sendExtensionMessage } from '../shared/messages';
 import { readSettings } from '../shared/settings';
 import { lookupElement, showBootError } from '../shared/dom';
@@ -328,49 +328,103 @@ function removeDocument(id: number): void {
   );
 }
 
-async function handleFile(file: File): Promise<void> {
+async function handleFiles(files: readonly File[]): Promise<void> {
+  if (files.length === 0) {
+    return;
+  }
+
+  const plan = planMarkdownFiles(files, MAX_FILE_BYTES);
+  const failures = plan.rejected.map(({ validation }) => validation.message);
+  if (plan.accepted.length === 0) {
+    setStatus(failures[0] ?? '没有可打开的 .md 文件，请重试。', 'error');
+    return;
+  }
+
+  setBusy(true);
+  setStatus('正在读取文件…', 'info');
   try {
-    const validation = validateMarkdownFile(file, MAX_FILE_BYTES);
-    if (!validation.ok) {
-      setStatus(validation.message, 'error');
+    const openedNames: string[] = [];
+    const uiFailures: string[] = [];
+    let firstOpenedId: number | null = null;
+
+    for (const file of plan.accepted) {
+      try {
+        const text = await file.text();
+        if (text.trim() === '') {
+          failures.push(`“${file.name}”只有空白内容，已跳过。`);
+          continue;
+        }
+
+        const existing = documents.find(
+          (doc) => doc.name === file.name && doc.size === file.size,
+        );
+        if (existing !== undefined) {
+          existing.text = text;
+          openedNames.push(existing.name);
+          if (firstOpenedId === null) {
+            firstOpenedId = existing.id;
+          }
+        } else {
+          const doc: OpenDocument = {
+            id: nextDocumentId,
+            name: file.name,
+            size: file.size,
+            text,
+          };
+          nextDocumentId += 1;
+          documents.push(doc);
+          openedNames.push(doc.name);
+          if (firstOpenedId === null) {
+            firstOpenedId = doc.id;
+          }
+        }
+      } catch (error) {
+        console.error('[markdown-reader] could not read file', error);
+        failures.push(`无法读取“${file.name}”，已跳过。`);
+      }
+    }
+
+    if (openedNames.length === 0) {
+      if (activeDocumentId === null) {
+        showEmptyState();
+      }
+      setStatus(failures[0] ?? '没有可打开的 .md 文件，请重试。', 'error');
       return;
     }
 
-    setBusy(true);
-    setStatus('正在读取文件…', 'info');
-    const text = await file.text();
-    if (text.trim() === '') {
-      setStatus(`“${file.name}”只有空白内容，请重试。`, 'error');
-      return;
+    activeDocumentId = firstOpenedId;
+    try {
+      renderDocumentList();
+    } catch (error) {
+      console.error('[markdown-reader] document list rendering failed', error);
+      uiFailures.push('无法更新文档列表，请刷新页面后重试。');
     }
 
-    const existing = documents.find(
-      (doc) => doc.name === file.name && doc.size === file.size,
-    );
-    if (existing !== undefined) {
-      existing.text = text;
-      activeDocumentId = existing.id;
-    } else {
-      const doc: OpenDocument = {
-        id: nextDocumentId,
-        name: file.name,
-        size: file.size,
-        text,
-      };
-      nextDocumentId += 1;
-      documents.push(doc);
-      activeDocumentId = doc.id;
-    }
-
-    renderDocumentList();
     const active = documents.find((doc) => doc.id === activeDocumentId);
     if (active !== undefined) {
-      renderDocument(active);
+      try {
+        renderDocument(active);
+      } catch (error) {
+        console.error('[markdown-reader] document rendering failed', error);
+        uiFailures.push('无法显示打开的文档，请刷新页面后重试。');
+      }
     }
-    setStatus(`已打开“${file.name}”。`, 'success');
-  } catch (error) {
-    console.error('[markdown-reader] could not read file', error);
-    setStatus(`无法读取“${file.name}”，请重试。`, 'error');
+
+    if (failures.length > 0) {
+      setStatus(
+        `已打开 ${openedNames.length} 个文档；另有 ${failures.length} 个文件未打开。${failures[0]}`,
+        'error',
+      );
+    } else if (uiFailures.length > 0) {
+      setStatus(`已打开 ${openedNames.length} 个文档，但${uiFailures[0]}`, 'error');
+    } else {
+      setStatus(
+        openedNames.length === 1
+          ? `已打开“${openedNames[0]}”。`
+          : `已打开 ${openedNames.length} 个文档。`,
+        'success',
+      );
+    }
   } finally {
     setBusy(false);
   }
@@ -389,11 +443,11 @@ function wireFilePicker(): void {
   byId<HTMLButtonElement>('open-file').addEventListener('click', openPicker);
 
   fileInput.addEventListener('change', () => {
-    const file = fileInput.files?.[0];
+    const files = Array.from(fileInput.files ?? []);
     fileInput.value = '';
-    if (file !== undefined) {
-      guardAsync(handleFile(file), (error: unknown) => {
-        console.error('[markdown-reader] open file failed', error);
+    if (files.length > 0) {
+      guardAsync(handleFiles(files), (error: unknown) => {
+        console.error('[markdown-reader] open files failed', error);
         setStatus('无法打开文件，请重试。', 'error');
       });
     }
@@ -423,14 +477,10 @@ function wireWindowDrop(): void {
     if (files === undefined || files.length === 0) {
       return;
     }
-    if (files.length > 1) {
-      setStatus('一次只能拖入一个 Markdown 文件，请重试。', 'error');
-      return;
-    }
-    const file = files[0];
-    if (file !== undefined) {
-      guardAsync(handleFile(file), (error: unknown) => {
-        console.error('[markdown-reader] open file failed', error);
+    const dropped = Array.from(files);
+    if (dropped.length > 0) {
+      guardAsync(handleFiles(dropped), (error: unknown) => {
+        console.error('[markdown-reader] open files failed', error);
         setStatus('无法打开文件，请重试。', 'error');
       });
     }

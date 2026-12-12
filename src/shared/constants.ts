@@ -6,7 +6,7 @@ export const SETTINGS_STORAGE_KEY = 'settings';
 export const SETTINGS_SCHEMA_VERSION = 1 as const;
 
 /** Extensions treated as Markdown when a local file is opened or dropped. */
-export const MARKDOWN_EXTENSIONS = ['.md', '.markdown', '.mdown', '.mkd'] as const;
+export const MARKDOWN_EXTENSIONS = ['.md'] as const;
 
 /** Hard cap for rendering. Larger files are left untouched / rejected with a message. */
 export const MAX_FILE_BYTES = 5 * 1024 * 1024;

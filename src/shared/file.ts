@@ -21,7 +21,7 @@ export function validateMarkdownFile(
     return {
       ok: false,
       issue: 'not-markdown',
-      message: `“${file.name}”不是 Markdown 文件（支持 .md、.markdown、.mdown、.mkd）。请选择 Markdown 文件后重试。`,
+      message: `“${file.name}”不是 Markdown 文件（仅支持 .md）。请选择 .md 文件后重试。`,
     };
   }
   if (file.size === 0) {
@@ -35,6 +35,37 @@ export function validateMarkdownFile(
     };
   }
   return { ok: true };
+}
+
+export interface RejectedFile<T extends FileLike = FileLike> {
+  file: T;
+  validation: Extract<FileValidation, { ok: false }>;
+}
+
+export interface FileBatchPlan<T extends FileLike = FileLike> {
+  accepted: T[];
+  rejected: RejectedFile<T>[];
+}
+
+/**
+ * Validates a batch before any file is read. Invalid files are reported
+ * alongside the accepted ones so one bad entry cannot block the rest.
+ */
+export function planMarkdownFiles<T extends FileLike>(
+  files: readonly T[],
+  maxBytes: number = MAX_FILE_BYTES,
+): FileBatchPlan<T> {
+  const accepted: T[] = [];
+  const rejected: RejectedFile<T>[] = [];
+  for (const file of files) {
+    const validation = validateMarkdownFile(file, maxBytes);
+    if (validation.ok) {
+      accepted.push(file);
+    } else {
+      rejected.push({ file, validation });
+    }
+  }
+  return { accepted, rejected };
 }
 
 /** Compact byte formatting for the UI (binary units). */
