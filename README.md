@@ -286,6 +286,7 @@ npm run zip
 - `main` push run `48782241973`：`completed / success`。
 - `v0.1.0` tag run `48783392683`：`build` 与 `release` 两个 job 均 success；Release 为 https://github.com/Hopetree/markdown-reader/releases/tag/v0.1.0，附件 `markdown-reader-0.1.0.zip`（1,612,759 字节）。
 - `v0.1.1` tag run `48939105787`：`build` 与 `release` 两个 job 均 success；Release 为 https://github.com/Hopetree/markdown-reader/releases/tag/v0.1.1，附件 `markdown-reader-0.1.1.zip`（1,613,067 字节）。
+- `v0.1.2` tag run `48939976612`：`build` 与 `release` 两个 job 均 success；Release 为 https://github.com/Hopetree/markdown-reader/releases/tag/v0.1.2，附件 `markdown-reader-0.1.2.zip`（1,613,072 字节）。
 
 本地仍保留的静态校验：
 
@@ -293,7 +294,7 @@ npm run zip
 - `npm run typecheck`、`npm test`、`npm run build`、`npm run zip` 本地均通过。
 - YAML 语法未用 GitHub 官方 linter 跑过；静态测试只做文本级断言。
 
-本次 `.md`/多文件改动推送后第一件事：
+最近一次发版后检查：
 
 1. 看新的 `main` push run 的 `typecheck/test/build/zip` 四步是否通过，artifact `markdown-reader-dist` 与 `markdown-reader-zip` 是否都能下载，zip 内是否以 `manifest.json` 为根。
 2. 如要再发版，打与 manifest 一致的 tag，确认 `release` job 的 `version:check` 与附件名；版本不一致 tag 的失败分支目前只有本地 `version:check` 证据。
