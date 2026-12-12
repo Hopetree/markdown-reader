@@ -113,6 +113,9 @@ describe('viewer chrome', () => {
     expect(html).toContain('id="open-file"');
     expect(html).toContain('id="open-options"');
     expect(html).not.toContain('id="new-document"');
+    expect(html).not.toContain('已打开的文档仅保留在当前标签页。');
+    expect(html).not.toContain('button--quiet');
+    expect(html).toMatch(/class="sidebar-actions"[\s\S]*?id="access-badge"/);
     expect(read('src/viewer/main.ts')).toContain('versionLabel.textContent = `v${status.version}`');
     expect(read('src/viewer/main.ts')).toContain('versionLabel.textContent = `v${chrome.runtime.getManifest().version}`');
     expect(read('src/viewer/main.ts')).toContain('versionLabel.textContent = `v${chrome.runtime.getManifest().version}`');

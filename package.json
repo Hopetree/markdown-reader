@@ -1,6 +1,6 @@
 {
   "name": "markdown-reader-extension",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "type": "module",
   "description": "Manifest V3 extension that renders local Markdown files in the browser.",
